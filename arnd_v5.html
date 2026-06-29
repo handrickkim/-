@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARND 케어링크</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   A. CSS 변수 & 리셋
+═══════════════════════════════════════ */
+:root{
+  --main:#3A7D6B; --main-d:#2e6356; --main-l:rgba(58,125,107,.12);
+  --gnb:#2B4E5A; --gold:#C8922A; --red:#C94040; --orange:#D4772A; --purple:#6B5CA5;
+  --bg:#F4F7F5; --card:#fff; --text:#1E2D2A; --text2:#3A5050; --sub:#4E6E68;
+  --border:#D8E8E4; --shadow:0 2px 12px rgba(42,100,80,.10);
+  --r:10px; --touch:46px;
+}
+.dark-mode{
+  --bg:#0A1628; --card:#111E30; --text:#F1F5F9; --text2:#CBD5E1; --sub:#94A3B8;
+  --border:#1E3048; --gnb:#060E14; --main:#5EC9A8; --gold:#F5D170; --red:#FC8080;
+  --shadow:0 2px 16px rgba(0,0,0,.50);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  font-family:'Pretendard',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;
+  font-weight:500;min-height:100vh;transition:background .3s,color .3s;
+}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ═══════════════════════════════════════
+   B. 공통 유틸
+═══════════════════════════════════════ */
+.page{display:none}
+.page.active{display:block}
+.hidden{display:none!important}
+.sec-lbl{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:12px;letter-spacing:.3px}
+.dcrd{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+
+/* 카드 공통 */
+.hero-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 16px;cursor:pointer;transition:transform .2s,box-shadow .2s;
+  border-top:4px solid var(--main);
+}
+.hero-card:hover{transform:translateY(-4px) scale(1.012);box-shadow:0 8px 24px rgba(42,100,80,.15)}
+.hero-card:active{transform:translateY(-1px) scale(.997)}
+.hero-card.hc-red{border-top-color:var(--red)}
+.hero-card.hc-gold{border-top-color:var(--gold)}
+.hero-card.hc-orange{border-top-color:var(--orange)}
+.hero-card.hc-purple{border-top-color:var(--purple)}
+
+/* 우선순위 카드 */
+.p-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  border-left:4px solid var(--border);margin-bottom:8px;
+}
+.p-card:hover{transform:translateX(5px);box-shadow:var(--shadow)}
+.p-card.danger{border-left-color:var(--red);animation:dangerPulse 2s infinite}
+.p-card.warning{border-left-color:var(--orange)}
+@keyframes dangerPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,64,64,.15)}50%{box-shadow:0 0 0 6px rgba(201,64,64,0)}}
+
+/* 버튼 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;
+  min-height:var(--touch);transition:transform .15s,box-shadow .15s;
+}
+.btn-main{background:var(--main);color:#fff}
+.btn-main:hover{background:var(--main-d);transform:translateY(-1px);box-shadow:0 4px 12px rgba(58,125,107,.3)}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--main);color:var(--main)}
+.btn-danger{background:var(--red);color:#fff}
+
+/* 배지/태그 */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-red{background:rgba(201,64,64,.12);color:var(--red)}
+.badge-orange{background:rgba(212,119,42,.12);color:var(--orange)}
+.badge-mint{background:var(--main-l);color:var(--main)}
+.badge-gold{background:rgba(200,146,42,.12);color:var(--gold)}
+.badge-purple{background:rgba(107,92,165,.12);color:var(--purple)}
+
+/* 상태 dot */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.dot.dr{background:var(--red)}
+.dot.do{background:var(--orange)}
+.dot.dg{background:#38a169}
+@keyframes dotBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.danger-dot{animation:dotBlink 1.2s infinite}
+
+/* ═══════════════════════════════════════
+   C. GNB (데스크탑)
+═══════════════════════════════════════ */
+nav.gnb{
+  position:sticky;top:0;z-index:200;
+  background:var(--gnb);display:flex;align-items:center;
+  height:56px;padding:0 20px;gap:16px;
+}
+.gnb-brand{display:flex;align-items:center;gap:8px;color:#fff;font-size:18px;font-weight:900;letter-spacing:2px;flex-shrink:0}
+.gnb-brand span{font-size:22px}
+.gnb-tabs{display:flex;align-items:center;gap:2px;flex:1}
+.gnb-tab{
+  color:rgba(255,255,255,.55);font-size:13px;font-weight:600;
+  padding:6px 14px;border-radius:6px;transition:color .2s,background .2s;
+  min-height:36px;display:flex;align-items:center;gap:5px;border-bottom:3px solid transparent;
+}
+.gnb-tab:hover{color:rgba(255,255,255,.85)}
+.gnb-tab.active{color:#fff;border-bottom-color:var(--gold)}
+.gnb-tab.tab-locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.gnb-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gnb-search-wrap{position:relative}
+.gnb-search{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);
+  color:#fff;border-radius:6px;padding:6px 12px;font-size:13px;
+  width:clamp(140px,15vw,220px);outline:none;
+}
+.gnb-search::placeholder{color:rgba(255,255,255,.45)}
+.gnb-search:focus{border-color:var(--main);background:rgba(255,255,255,.18)}
+.gnb-bell{
+  position:relative;color:rgba(255,255,255,.7);font-size:20px;
+  padding:6px;border-radius:6px;transition:color .2s;
+  min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center;
+}
+.gnb-bell:hover{color:#fff}
+.bell-badge{
+  position:absolute;top:2px;right:2px;width:8px;height:8px;
+  border-radius:50%;background:var(--gold);display:none;
+}
+.bell-badge.show{display:block}
+@keyframes bellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.bell-ring{animation:bellRing .7s ease}
+
+/* 다크모드 토글 */
+.theme-toggle{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;
+  min-width:46px;height:32px;transition:transform .15s,background .15s;
+  white-space:nowrap;
+}
+.theme-toggle:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+
+/* GNB 프로필 배지 */
+.gnb-profile{
+  display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.8);font-size:12px;font-weight:600;
+}
+.gnb-role-badge{
+  padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;
+}
+.role-admin .gnb-role-badge{background:#E8F5F1;color:var(--main)}
+.role-mid .gnb-role-badge{background:#FBF4E4;color:var(--gold)}
+.role-guardian .gnb-role-badge{background:#F0EDF8;color:var(--purple)}
+
+/* ═══════════════════════════════════════
+   D. 모바일 헤더 / 바텀 내비
+═══════════════════════════════════════ */
+#mobileHeader{
+  display:none;position:sticky;top:0;z-index:200;
+  background:var(--gnb);height:52px;padding:0 16px;
+  align-items:center;justify-content:space-between;
+}
+#mobileHeader .mh-brand{color:#fff;font-size:16px;font-weight:900;letter-spacing:2px}
+#mobileHeader .mh-right{display:flex;align-items:center;gap:8px}
+
+nav.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--gnb);height:60px;
+  border-top:1px solid rgba(255,255,255,.08);
+  justify-content:space-around;align-items:center;padding:0 4px;
+}
+.bnav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:rgba(255,255,255,.5);font-size:10px;font-weight:600;
+  padding:6px 12px;border-radius:8px;transition:color .2s;
+  flex:1;cursor:pointer;
+}
+.bnav-item.active{color:#fff}
+.bnav-item .bnav-icon{font-size:20px}
+.bnav-item.tab-locked{opacity:.35;pointer-events:none}
+
+/* ═══════════════════════════════════════
+   E. 로그인 화면
+═══════════════════════════════════════ */
+#loginScreen{
+  position:fixed;inset:0;z-index:1000;
+  background:linear-gradient(135deg,#1a3a4a 0%,#2B4E5A 45%,#3A7D6B 100%);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.login-box{
+  background:var(--card);width:min(420px,100%);padding:40px 36px;
+  border-radius:20px;box-shadow:0 32px 80px rgba(0,0,0,.35);
+  animation:popIn .3s ease;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.login-logo{text-align:center;margin-bottom:20px}
+.login-logo .logo-icon{font-size:36px}
+.login-logo .logo-brand{font-size:26px;font-weight:900;letter-spacing:3px;color:var(--main);display:block}
+.login-logo .logo-sub{font-size:12px;color:var(--sub);display:block;margin-top:2px}
+.login-title{font-size:20px;font-weight:800;margin-bottom:4px;text-align:center}
+.login-subtitle{font-size:13px;color:var(--sub);text-align:center;margin-bottom:20px}
+.role-select{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.role-btn{
+  border:2px solid var(--border);background:var(--bg);border-radius:12px;
+  padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;
+  font-size:12px;font-weight:700;color:var(--text2);
+}
+.role-btn:hover{border-color:var(--main);transform:translateY(-2px)}
+.role-btn.selected{border-color:var(--main);background:var(--main-l);box-shadow:0 0 0 3px rgba(58,125,107,.18);color:var(--main)}
+.role-btn .role-emoji{font-size:24px;display:block;margin-bottom:4px}
+.login-input{
+  width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:10px;
+  background:var(--bg);color:var(--text);font-size:15px;outline:none;
+  transition:border-color .2s,box-shadow .2s;margin-bottom:10px;
+}
+.login-input:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(58,125,107,.15)}
+#loginRoleErr{font-size:12px;color:var(--red);min-height:18px;margin-bottom:8px;text-align:center}
+.login-btn{
+  width:100%;padding:15px;background:var(--main);color:#fff;
+  border-radius:12px;font-size:16px;font-weight:800;
+  transition:background .2s,transform .15s,box-shadow .2s;margin-bottom:8px;
+}
+.login-btn:hover{background:var(--main-d);transform:translateY(-1px);box-shadow:0 6px 18px rgba(58,125,107,.35)}
+@keyframes btnPop{0%,100%{transform:scale(1)}50%{transform:scale(.94)}}
+.login-hint{font-size:12px;color:var(--sub);text-align:center}
+
+/* ═══════════════════════════════════════
+   F. 페이지 공통 래퍼
+═══════════════════════════════════════ */
+.page-wrap{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
+
+/* ═══════════════════════════════════════
+   G. 대시보드 (p1)
+═══════════════════════════════════════ */
+.weather-bar{
+  background:linear-gradient(135deg,var(--gnb),#3A5F70);
+  border-radius:var(--r);padding:18px 22px;margin-bottom:16px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.wb-temp{font-size:clamp(28px,5vw,52px);font-weight:900;color:#fff;line-height:1}
+.wb-info{flex:1}
+.wb-loc{color:rgba(255,255,255,.75);font-size:13px;font-weight:600}
+.wb-desc{color:#fff;font-size:15px;font-weight:700}
+.wb-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wb-chip{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.wb-chip.warn{background:#F5D08A;color:#7a5200}
+
+#noticeBannerArea{margin-bottom:12px}
+.notice-banner{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  border-radius:var(--r);margin-bottom:6px;cursor:pointer;
+  background:linear-gradient(135deg,#FBF4E4,#fff8ee);
+  border:1.5px solid var(--gold);font-size:13px;transition:transform .15s;
+}
+.notice-banner:hover{transform:translateX(3px)}
+.notice-banner.urgent{background:linear-gradient(135deg,#FAEAEA,#fff5f5);border-color:var(--red)}
+.notice-banner-icon{font-size:16px}
+.notice-banner-txt{flex:1;font-weight:600;color:var(--text)}
+.notice-banner-arrow{color:var(--sub);font-size:12px}
+
+.hero-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.hero-val{font-size:clamp(36px,5vw,60px);font-weight:900;line-height:1.1;margin-bottom:4px}
+.hero-lbl{font-size:12px;color:var(--sub);font-weight:600}
+
+#filterLabel{
+  display:none;background:var(--main-l);border-radius:8px;
+  padding:8px 14px;font-size:13px;color:var(--main);font-weight:600;
+  margin-bottom:10px;align-items:center;justify-content:space-between;
+}
+#filterLabel.show{display:flex}
+.filter-clear{background:none;border:none;color:var(--main);font-size:18px;cursor:pointer;line-height:1}
+
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-hd h3{font-size:16px;font-weight:800}
+.sec-hd a{font-size:13px;color:var(--main);font-weight:600;cursor:pointer}
+#priorityList{margin-bottom:16px}
+
+.rank-badge{
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;
+}
+.rb1{background:var(--red)} .rb2{background:var(--orange)} .rb3{background:var(--gold)} .rbn{background:var(--sub)}
+
+.p-card-info{flex:1;min-width:0}
+.p-card-name{font-size:15px;font-weight:800;margin-bottom:2px}
+.p-card-meta{font-size:12px;color:var(--sub)}
+.p-card-score{font-size:22px;font-weight:900;color:var(--main);flex-shrink:0}
+
+#memoSectionWrapper{margin-top:8px}
+.memo-ta{
+  width:100%;min-height:80px;padding:12px;border:2px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text);resize:vertical;
+  font-size:14px;outline:none;transition:border-color .2s;margin-bottom:8px;
+}
+.memo-ta:focus{border-color:var(--main)}
+.memo-btns{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.memo-sv{background:var(--main);color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;min-height:var(--touch)}
+.goto-report-btn{
+  background:linear-gradient(135deg,var(--main),#2e7d62);color:#fff;
+  padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;min-height:var(--touch);
+  display:none;
+}
+.memo-hist{font-size:13px}
+.memo-item{padding:8px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+.memo-item-date{font-size:11px;color:var(--sub);margin-bottom:2px}
+.memo-count-badge{
+  display:inline-block;background:var(--main);color:#fff;border-radius:50%;
+  width:20px;height:20px;text-align:center;line-height:20px;font-size:11px;font-weight:800;
+  margin-left:6px;
+}
+@keyframes memoCountPop{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+
+/* ═══════════════════════════════════════
+   H. 어르신 목록 (p2)
+═══════════════════════════════════════ */
+.search-bar{margin-bottom:14px}
+.search-wrap{position:relative}
+#searchInput{
+  width:100%;padding:11px 40px 11px 14px;border:2px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+#searchInput:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(58,125,107,.12)}
+.search-clear-btn{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;border-radius:50%;background:var(--border);
+  color:var(--sub);font-size:14px;display:none;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.search-clear-btn.show{display:flex}
+#chosungHintArea{font-size:13px;color:var(--sub);margin-bottom:8px;min-height:18px}
+
+.twrap{border-radius:var(--r);overflow-x:auto;box-shadow:var(--shadow);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;min-width:580px;background:var(--card)}
+thead tr{background:var(--gnb)}
+thead th{color:#fff;font-size:13px;font-weight:700;padding:12px 14px;text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+tbody tr:hover{background:var(--main-l)}
+tbody td{padding:12px 14px;font-size:14px;font-weight:600;color:var(--text)}
+tbody tr:last-child{border-bottom:none}
+
+.pcrd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.pcrd{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;border-left:4px solid var(--main);transition:transform .18s,box-shadow .18s;cursor:pointer;
+}
+.pcrd:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.pcrd.gold{border-left-color:var(--gold)}
+.pcrd.purple{border-left-color:var(--purple)}
+.pcrd-icon{font-size:22px;margin-bottom:6px}
+.pcrd-title{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.pcrd-val{font-size:clamp(18px,3vw,40px);font-weight:800;color:var(--main)}
+.pcrd.gold .pcrd-val{color:var(--gold)}
+.pcrd.purple .pcrd-val{color:var(--purple)}
+
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.rcrd{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;text-align:center;cursor:pointer;transition:transform .18s,box-shadow .18s;
+}
+.rcrd:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(42,100,80,.12)}
+.rcrd-icon{font-size:22px;margin-bottom:6px}
+.rcrd-lbl{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.rcrd-val{font-size:clamp(18px,3.5vw,48px);font-weight:800;color:var(--main)}
+
+.pager{display:flex;gap:4px;justify-content:center;margin-bottom:16px}
+.pg{
+  width:32px;height:32px;border-radius:7px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;
+}
+.pg.active,.pg:hover{background:var(--main);color:#fff;border-color:var(--main)}
+
+/* 모바일 카드 목록 */
+#mobilePatientList{display:none;padding:0 16px 80px}
+.mob-card{
+  background:var(--card);border-radius:var(--r);margin-bottom:10px;
+  padding:14px 16px;border-left:4px solid #38a169;box-shadow:var(--shadow);cursor:pointer;
+}
+.mob-card.danger{border-left-color:var(--red)}
+.mob-card.warning{border-left-color:var(--orange)}
+.mob-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mob-card-name{font-size:15px;font-weight:800}
+.mob-card-meta{font-size:12px;color:var(--sub)}
+.mob-card-badges{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ═══════════════════════════════════════
+   I. 어르신 상세 (p3)
+═══════════════════════════════════════ */
+.d-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.breadcrumb{font-size:13px;color:var(--sub);flex:1}
+.breadcrumb span{color:var(--main);font-weight:700}
+.back-btn{
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:8px 14px;font-size:13px;font-weight:700;color:var(--text);min-height:var(--touch);
+  transition:background .15s;
+}
+.back-btn:hover{background:var(--main-l);color:var(--main)}
+
+.dtop{
+  display:grid;grid-template-columns:auto 1fr;gap:20px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:22px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.avatar-wrap{position:relative;width:80px;height:80px}
+.avatar{
+  width:80px;height:80px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--main);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:var(--main-l);font-size:32px;
+}
+.avatar-input{display:none}
+.d-name{font-size:22px;font-weight:900;margin-bottom:4px}
+.d-meta{font-size:13px;color:var(--sub);margin-bottom:10px}
+.risk-bar-wrap{margin-bottom:10px}
+.risk-bar-lbl{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.risk-bar-bg{background:var(--border);border-radius:99px;height:8px;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:99px;background:var(--main);transition:width .6s}
+.risk-bar-fill.danger{background:var(--red)}
+.risk-bar-fill.warning{background:var(--orange)}
+.d-contacts{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+
+#adviceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.advice-card{border-radius:var(--r);padding:14px;border-left:4px solid var(--main)}
+.advice-card.gold{border-left-color:var(--gold);background:rgba(200,146,42,.06)}
+.advice-card.purple{border-left-color:var(--purple);background:rgba(107,92,165,.06)}
+.advice-card.red{border-left-color:var(--red);background:rgba(201,64,64,.06)}
+.advice-card.mint{background:var(--main-l)}
+.advice-card.green{background:rgba(56,161,105,.08);border-left-color:#38a169}
+.advice-icon{font-size:20px;margin-bottom:6px}
+.advice-title{font-size:13px;font-weight:800;margin-bottom:4px}
+.advice-body{font-size:12px;color:var(--sub);line-height:1.5}
+
+#careSummary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.spark-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.spark-label{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.spark-val{font-size:22px;font-weight:900;margin-bottom:2px}
+.spark-delta{font-size:12px;font-weight:600}
+.spark-delta.up{color:#38a169} .spark-delta.dn{color:var(--red)}
+.spark-svg{width:100%;height:36px;margin-top:6px;overflow:visible}
+
+#medList{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.med-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.med-item:last-child{border-bottom:none}
+.med-name{flex:1;font-size:14px;font-weight:700}
+.med-time{font-size:12px;color:var(--sub);width:60px}
+.med-toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.med-toggle input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;border-radius:12px;background:var(--border);cursor:pointer;
+  transition:background .2s;
+}
+.toggle-slider:before{
+  content:'';position:absolute;width:20px;height:20px;border-radius:50%;
+  background:#fff;top:2px;left:2px;transition:transform .2s;
+}
+.med-toggle input:checked + .toggle-slider{background:var(--main)}
+.med-toggle input:checked + .toggle-slider:before{transform:translateX(20px)}
+.med-toggle.disabled .toggle-slider{opacity:.5;cursor:not-allowed;pointer-events:none}
+
+#medReject{display:none;background:rgba(201,64,64,.08);border:1px solid var(--red);border-radius:8px;padding:12px;margin-bottom:12px;font-size:13px;color:var(--red)}
+
+/* 식사 달력 */
+#mealCal{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.meal-cal-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.meal-cal-hd h4{font-size:15px;font-weight:800;flex:1}
+.meal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.meal-cell{
+  aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:10px;font-weight:700;
+  border:1px solid var(--border);cursor:pointer;background:var(--card);
+}
+.meal-cell .meal-day{color:var(--sub);margin-bottom:2px}
+.meal-cell.mfull{background:rgba(56,161,105,.15);border-color:#38a169;color:#38a169}
+.meal-cell.mhalf{background:rgba(212,119,42,.12);border-color:var(--orange);color:var(--orange)}
+.meal-cell.mnone{background:rgba(201,64,64,.12);border-color:var(--red);color:var(--red)}
+.meal-legend{display:flex;gap:12px;font-size:11px;color:var(--sub)}
+.meal-legend span{display:flex;align-items:center;gap:4px}
+.meal-legend .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin:0}
+
+/* 수면 */
+#sleepInfo{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.sleep-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sleep-hd h4{font-size:15px;font-weight:800;flex:1}
+.sleep-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sleep-item{background:var(--bg);border-radius:8px;padding:12px}
+.sleep-item-lbl{font-size:11px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.sleep-item-val{font-size:18px;font-weight:900}
+.alert-bg{background:rgba(201,64,64,.08)!important;color:var(--red)!important}
+.alert-box{
+  background:rgba(201,64,64,.08);border:1px solid var(--red);border-radius:8px;
+  padding:12px;margin-top:10px;font-size:13px;color:var(--red);font-weight:600;
+}
+.warn-box{background:rgba(212,119,42,.08);border:1px solid var(--orange);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;color:var(--orange);font-weight:600}
+
+/* 사회관계 */
+#socialInfo{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.social-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.social-row:last-child{border-bottom:none}
+.social-val{font-weight:800;color:var(--main)}
+
+/* SVG 차트 */
+#chartSection{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.chart-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.chart-hd h4{font-size:15px;font-weight:800;flex:1}
+.chart-mode-btns{display:flex;gap:6px}
+.chart-mode-btn{
+  padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;
+  border:2px solid var(--border);color:var(--sub);background:var(--bg);transition:all .15s;
+}
+.chart-mode-btn.active{border-color:var(--main);color:var(--main);background:var(--main-l)}
+.chart-legend{display:flex;gap:16px;margin-bottom:8px;font-size:12px}
+.chart-legend-item{display:flex;align-items:center;gap:5px;font-weight:600}
+.chart-legend-dot{width:10px;height:10px;border-radius:50%}
+#trendSvg{width:100%;display:block;overflow:visible}
+
+/* 타임라인 */
+#dailyTimeline{margin-bottom:12px}
+.tl-toggle{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px 16px;cursor:pointer;font-size:14px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tl-body{display:none;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:14px 16px}
+.tl-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tl-tab{padding:5px 10px;border-radius:6px;font-size:12px;font-weight:700;border:1px solid var(--border);cursor:pointer;background:var(--bg);color:var(--sub)}
+.tl-tab.active{background:var(--main);color:#fff;border-color:var(--main)}
+/* 타임라인 그래프 영역 */
+.tl-graph-wrap{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 8px 8px;margin-bottom:14px;overflow:hidden}
+.tl-graph-legend{display:flex;gap:14px;margin-bottom:6px;font-size:11px;font-weight:700;padding:0 4px}
+.tl-graph-legend span{display:flex;align-items:center;gap:4px}
+.tl-graph-legend i{display:inline-block;width:20px;height:3px;border-radius:2px}
+#tlChartSvg{width:100%;overflow:visible;display:block}
+/* 타임라인 이벤트 목록 */
+.tl-items{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:10px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-time{color:var(--sub);width:46px;flex-shrink:0;font-weight:700;font-size:13px}
+.tl-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.tl-txt{flex:1;line-height:1.5}
+.tl-author{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:10px;color:var(--sub);padding:1px 7px;margin-top:3px}
+/* 특이사항 메모 힌트 */
+.memo-role-hint{font-size:12px;color:var(--sub);margin-top:6px;padding:6px 10px;background:var(--bg);border-radius:6px;border-left:3px solid var(--main)}
+
+/* 기기 현황 */
+#devGrid{display:grid;grid-template-columns:auto 1fr;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-svg{width:100px;height:100px}
+.donut-val{font-size:14px;font-weight:800;text-align:center;margin-top:6px}
+.dev-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dev-card{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:13px}
+.dev-card-name{font-weight:700;margin-bottom:2px}
+.dev-card-stat{font-size:12px;color:var(--sub)}
+.dev-ok{color:#38a169} .dev-warn{color:var(--orange)} .dev-err{color:var(--red)}
+
+/* ═══════════════════════════════════════
+   J. 보고서 (p4)
+═══════════════════════════════════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 16px;border-top:4px solid var(--main);
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.kpi-card.red{border-top-color:var(--red)} .kpi-card.gold{border-top-color:var(--gold)}
+.kpi-card.green{border-top-color:#38a169}
+.kpi-label{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:8px}
+.kpi-val{font-size:clamp(24px,3.5vw,40px);font-weight:900;color:var(--main)}
+.kpi-card.red .kpi-val{color:var(--red)} .kpi-card.gold .kpi-val{color:var(--gold)}
+.kpi-card.green .kpi-val{color:#38a169}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:transform .15s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-name{font-size:13px;font-weight:700;margin-bottom:8px}
+.stat-bar-bg{background:var(--border);border-radius:99px;height:8px;overflow:hidden;margin-bottom:4px}
+.stat-bar-fill{height:100%;border-radius:99px;background:var(--main)}
+.stat-pct{font-size:20px;font-weight:900;color:var(--main)}
+
+.rlist{display:flex;flex-direction:column;gap:8px}
+.rlist-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:transform .18s,box-shadow .18s;
+}
+.rlist-item:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.rlist-item.pdf{border-left:4px solid var(--red)}
+.rlist-icon{font-size:20px}
+.rlist-info{flex:1}
+.rlist-title{font-size:14px;font-weight:800;margin-bottom:2px}
+.rlist-meta{font-size:12px;color:var(--sub)}
+.pdf-btn{
+  background:linear-gradient(135deg,var(--main),#2e7d62);color:#fff;
+  padding:6px 14px;border-radius:8px;font-size:13px;font-weight:700;
+  min-height:var(--touch);border:none;cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.pdf-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(58,125,107,.3)}
+.sec-title{font-size:16px;font-weight:800;margin:16px 0 10px}
+
+/* ═══════════════════════════════════════
+   K. 공지 (p6)
+═══════════════════════════════════════ */
+.notice-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.notice-write-btn{
+  background:var(--main);color:#fff;padding:8px 14px;border-radius:8px;
+  font-size:13px;font-weight:700;min-height:var(--touch);flex-shrink:0;
+}
+.notice-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.ntab{
+  padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;border:1px solid var(--border);
+  background:var(--bg);color:var(--sub);cursor:pointer;transition:all .15s;
+}
+.ntab.active{background:var(--main);color:#fff;border-color:var(--main)}
+.notice-count{font-size:13px;color:var(--sub);font-weight:600;flex-shrink:0}
+
+#noticeList{display:flex;flex-direction:column;gap:8px}
+.notice-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.notice-item:hover{transform:translateX(4px);box-shadow:var(--shadow)}
+.notice-item.pinned{border-left:3px solid var(--main)}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}
+.notice-item-body{flex:1;min-width:0}
+.notice-type-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:4px}
+.tag-urgent{background:rgba(201,64,64,.12);color:var(--red)}
+.tag-notice{background:var(--main-l);color:var(--main)}
+.tag-guide{background:rgba(200,146,42,.12);color:var(--gold)}
+.tag-event{background:rgba(107,92,165,.12);color:var(--purple)}
+.notice-title{font-size:14px;font-weight:800;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice-meta{font-size:12px;color:var(--sub)}
+
+/* 공지 상세 */
+#noticeDetailView{display:none}
+.nd-header{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.nd-back{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:var(--touch)}
+#nd-tag{margin-bottom:8px}
+#nd-title{font-size:20px;font-weight:900;margin-bottom:6px}
+#nd-meta{font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.8}
+#nd-body{font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--text2);margin-bottom:16px}
+#nd-delete-btn{background:var(--bg);border:2px solid var(--border);border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;color:var(--sub);transition:all .15s;min-height:var(--touch)}
+#nd-delete-btn:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* 공지 작성 */
+#noticeWriteView{display:none}
+.nw-header{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.nw-back{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:var(--touch)}
+.nw-field{margin-bottom:12px}
+.nw-label{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text2)}
+.nw-input,.nw-select,.nw-textarea{
+  width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;
+  background:var(--bg);color:var(--text);font-size:14px;outline:none;
+  transition:border-color .2s;
+}
+.nw-input:focus,.nw-select:focus,.nw-textarea:focus{border-color:var(--main)}
+.nw-textarea{min-height:120px;resize:vertical}
+.nw-targets{display:flex;gap:6px;flex-wrap:wrap}
+.nw-chip{
+  padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;
+  border:1px solid var(--border);background:var(--bg);color:var(--sub);cursor:pointer;transition:all .15s;
+}
+.nw-chip.selected{background:var(--main);color:#fff;border-color:var(--main)}
+.nw-pin-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:8px}
+.submit-btn{background:var(--main);color:#fff;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:800;min-height:var(--touch);width:100%;margin-top:4px}
+
+/* ═══════════════════════════════════════
+   L. 설정 (p5)
+═══════════════════════════════════════ */
+.settings-list{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.settings-item{
+  padding:16px 22px;display:flex;align-items:center;gap:14px;cursor:pointer;
+  border-bottom:1px solid var(--border);transition:background .15s;
+}
+.settings-item:last-child{border-bottom:none}
+.settings-item:hover{background:var(--main-l)}
+.settings-icon{font-size:22px;width:32px;text-align:center}
+.settings-text{flex:1}
+.settings-title{font-size:15px;font-weight:800;margin-bottom:2px}
+.settings-sub{font-size:13px;color:var(--sub)}
+.settings-arrow{font-size:18px;color:var(--sub)}
+#settingProfileInfo{font-size:13px;color:var(--sub);margin-top:2px}
+
+/* ═══════════════════════════════════════
+   M. PIN 오버레이
+═══════════════════════════════════════ */
+#pwOverlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.55);display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+#pwOverlay.show{display:flex}
+#pwBox{
+  background:var(--card);border-radius:16px;padding:32px 28px;
+  width:min(360px,100%);box-shadow:0 24px 64px rgba(0,0,0,.3);text-align:center;
+}
+.pw-title{font-size:18px;font-weight:800;margin-bottom:6px}
+.pw-sub{font-size:13px;color:var(--sub);margin-bottom:20px}
+.pw-dots{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.pw-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:background .15s,border-color .15s}
+.pw-dot.filled{background:var(--main);border-color:var(--main)}
+#pwInput{
+  width:100%;text-align:center;font-size:24px;letter-spacing:8px;
+  border:2px solid var(--border);border-radius:10px;padding:12px;
+  background:var(--bg);color:var(--text);outline:none;transition:border-color .2s;
+  margin-bottom:6px;
+}
+#pwInput:focus{border-color:var(--main)}
+#pwErr{font-size:12px;color:var(--red);min-height:18px;margin-bottom:12px}
+@keyframes pwShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pw-shake{animation:pwShake .4s ease}
+.pw-btns{display:flex;gap:8px}
+.pw-cancel{flex:1;background:var(--bg);border:2px solid var(--border);border-radius:8px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;color:var(--text);min-height:var(--touch)}
+.pw-confirm{flex:1;background:var(--main);color:#fff;border-radius:8px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;min-height:var(--touch)}
+
+/* ═══════════════════════════════════════
+   N. 공통 모달
+═══════════════════════════════════════ */
+#modal{
+  position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#modal.show{display:flex}
+.modal-inner{
+  background:var(--card);border-radius:16px;padding:24px;
+  width:min(560px,100%);max-height:80vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:17px;font-weight:800}
+.modal-close{font-size:22px;cursor:pointer;color:var(--sub);line-height:1;background:none;border:none}
+.modal-body{font-size:14px;line-height:1.8;color:var(--text2)}
+
+/* ═══════════════════════════════════════
+   O. 캘린더 팝업
+═══════════════════════════════════════ */
+.cal-modal-overlay{
+  position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.cal-modal-overlay.show{display:flex}
+.cal-modal{
+  background:var(--card);border-radius:16px;padding:24px;
+  width:min(740px,100%);max-height:90vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.cal-modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cal-modal-title{font-size:17px;font-weight:800}
+.cal-close{font-size:22px;cursor:pointer;color:var(--sub);background:none;border:none}
+.cal-month-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cal-m-tab{
+  padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;
+  border:1px solid var(--border);background:var(--bg);color:var(--sub);cursor:pointer;transition:all .15s;
+}
+.cal-m-tab.active{background:var(--main);color:#fff;border-color:var(--main)}
+.cal-nav{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cal-nav-btn{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:15px}
+.cal-nav-lbl{flex:1;text-align:center;font-size:14px;font-weight:800}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.cal-cell{min-height:54px;border-radius:8px;border:1px solid var(--border);padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);font-size:12px}
+.cal-cell.today{border-color:var(--main);background:var(--main-l)}
+.cal-cell.today .cal-day{color:var(--main);font-weight:800}
+.cal-day{font-size:11px;color:var(--sub);margin-bottom:3px}
+.cal-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+.cal-legend .cal-dot{width:10px;height:10px}
+
+/* ═══════════════════════════════════════
+   P. 토스트
+═══════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:700;
+  background:var(--gnb);color:#fff;padding:12px 18px;border-radius:10px;
+  border-left:4px solid var(--gold);font-size:14px;font-weight:600;
+  max-width:320px;display:none;
+  animation:toastIn .28s ease;
+}
+#toast.show{display:block}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+#autoNoticeToast{
+  position:fixed;top:80px;right:24px;z-index:800;
+  background:linear-gradient(135deg,var(--main),#2e7d62);color:#fff;
+  padding:14px 18px;border-radius:12px;max-width:320px;display:none;
+  font-size:13px;box-shadow:0 8px 24px rgba(58,125,107,.35);cursor:pointer;
+  animation:noticeSlide .3s ease;
+}
+#autoNoticeToast.show{display:block}
+@keyframes noticeSlide{from{opacity:0;transform:translateX(120%)}to{opacity:1;transform:none}}
+.ant-title{font-size:14px;font-weight:800;margin-bottom:4px}
+.ant-body{font-size:12px;opacity:.9}
+
+/* ═══════════════════════════════════════
+   Q. 보호자 PDF 카드
+═══════════════════════════════════════ */
+#guardianPdfCard{
+  display:none;background:linear-gradient(135deg,#F0EDF8,#fff);
+  border:2px solid var(--purple);border-radius:var(--r);padding:16px;margin-bottom:12px;
+}
+.pdf-card-title{font-size:15px;font-weight:800;color:var(--purple);margin-bottom:6px}
+.pdf-card-desc{font-size:13px;color:var(--sub);margin-bottom:12px}
+.access-restrict{
+  display:none;background:linear-gradient(135deg,#FAEAEA,#fff5f5);
+  border:2px solid var(--red);border-radius:var(--r);padding:14px;margin-bottom:12px;
+  font-size:13px;color:var(--red);font-weight:600;
+}
+
+/* ═══════════════════════════════════════
+   R. 푸터
+═══════════════════════════════════════ */
+footer.app-footer{
+  text-align:center;padding:24px 20px;font-size:12px;color:var(--sub);
+  border-top:1px solid var(--border);margin-top:40px;
+}
+footer.app-footer strong{color:var(--main)}
+
+/* ═══════════════════════════════════════
+   S. 반응형 — 768px 이하 = 모바일
+═══════════════════════════════════════ */
+@media(max-width:768px){
+  nav.gnb{display:none}
+  #mobileHeader{display:flex}
+  nav.bottom-nav{display:flex}
+
+  .page-wrap{padding:16px 12px 80px}
+
+  /* 대시보드 */
+  .hero-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .hero-val{font-size:clamp(28px,8vw,44px)}
+
+  /* p2 목록 */
+  .twrap{display:none}
+  #mobilePatientList{display:block}
+  .pcrd-grid{grid-template-columns:1fr}
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+
+  /* p3 상세 */
+  .dtop{grid-template-columns:1fr;gap:12px}
+  #adviceGrid{grid-template-columns:1fr}
+  #careSummary{grid-template-columns:1fr}
+  #devGrid{grid-template-columns:1fr}
+  .dev-cards{grid-template-columns:repeat(2,1fr)}
+
+  /* 보고서 */
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+
+  /* 토스트 */
+  #toast{bottom:72px;left:12px;right:12px;max-width:none}
+  #autoNoticeToast{top:64px;right:12px;left:12px;max-width:none}
+
+  /* 모달 */
+  .modal-inner,.cal-modal{border-radius:12px;padding:18px}
+
+  /* 공지 */
+  #nd-delete-btn{display:none}
+  .notice-write-btn{display:none}
+
+  /* 설정 */
+  footer.app-footer{padding-bottom:80px}
+
+  /* 차트 */
+  #chartSection{overflow-x:auto}
+}
+
+/* ── Step5: 다크모드 가시성 개선 ── */
+.dark-mode .badge-orange{background:rgba(212,119,42,.25);color:#f4a862}
+.dark-mode .badge-mint{background:rgba(94,201,168,.2);color:#7de8cb}
+.dark-mode .badge-red{background:rgba(252,128,128,.2);color:#FC8080}
+.dark-mode .mob-card-name,.dark-mode .mob-card-meta{color:var(--text)}
+.dark-mode .advice-card.mint,.dark-mode .advice-card.green{background:rgba(94,201,168,.1)}
+.dark-mode .advice-card.gold{background:rgba(245,209,112,.08)}
+.dark-mode .advice-card.purple{background:rgba(107,92,165,.12)}
+.dark-mode .advice-card.red{background:rgba(252,128,128,.08)}
+.dark-mode .sleep-item{background:rgba(255,255,255,.05);color:var(--text)}
+.dark-mode .sleep-item-val{color:var(--text)}
+.dark-mode .social-row{color:var(--text)}
+.dark-mode .p-card-name{color:var(--text)}
+.dark-mode .hero-card{background:var(--card)}
+.dark-mode .login-box{background:var(--card)}
+.dark-mode .role-btn{background:var(--card);color:var(--text)}
+.dark-mode .login-input{color:var(--text);background:var(--bg)}
+.dark-mode tbody td{color:var(--text)}
+.dark-mode .tl-txt{color:var(--text)}
+.dark-mode .memo-item{color:var(--text2)}
+.dark-mode .cal-cell{background:var(--card);color:var(--text)}
+.dark-mode .cal-day{color:var(--sub)}
+.dark-mode .settings-title{color:var(--text)}
+.dark-mode select.nw-select{background:var(--card);color:var(--text);border-color:var(--border)}
+.dark-mode .nw-chip{background:var(--card);color:var(--text2)}
+.dark-mode .kpi-val,.dark-mode .stat-pct,.dark-mode .rcrd-val{color:var(--main)}
+.dark-mode .d-name{color:var(--text)}
+.dark-mode .gnb-search{color:#fff}
+.dark-mode .dcrd{background:var(--card)}
+.dark-mode .p-card-meta{color:var(--sub)}
+/* 전화버튼 */
+.tel-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--main);color:#fff;border:none;border-radius:8px;
+  padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;
+  text-decoration:none;min-height:34px;transition:background .15s,transform .15s;flex-shrink:0;
+}
+.tel-btn:hover{background:var(--main-d);transform:translateY(-1px)}
+.tel-btn.tel-g{background:var(--purple)}
+.tel-btn.tel-g:hover{background:#5a4d8f}
+.d-contacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+/* 타임라인 그래프 */
+.tl-chart-wrap{background:var(--bg);border-radius:8px;padding:10px 8px;border:1px solid var(--border);margin-bottom:12px}
+.tl-chart-title{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.tl-memo-badge{
+  display:inline-block;background:rgba(201,64,64,.12);color:var(--red);
+  border:1px solid var(--red);border-radius:20px;font-size:11px;font-weight:700;
+  padding:2px 7px;margin-left:6px;
+}
+@keyframes bellGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px #C8922A)}}
+.bell-glow{animation:bellRing .7s ease,bellGlow .7s ease}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+  로그인 화면
+════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="logo-icon">🦉</span>
+      <span class="logo-brand">ARND</span>
+      <span class="logo-sub">케어링크 — 어르신 통합 돌봄 관리</span>
+    </div>
+    <h2 class="login-title">안녕하세요 👋</h2>
+    <p class="login-subtitle">역할을 선택하고 로그인하세요</p>
+    <div class="role-select">
+      <button class="role-btn" data-role="admin" onclick="selectRole('admin')">
+        <span class="role-emoji">👑</span>
+        <strong>관리자</strong><br><small>최종관리자</small>
+      </button>
+      <button class="role-btn" data-role="mid" onclick="selectRole('mid')">
+        <span class="role-emoji">👩‍⚕️</span>
+        <strong>생활지원사</strong><br><small>중간관리자</small>
+      </button>
+      <button class="role-btn" data-role="guardian" onclick="selectRole('guardian')">
+        <span class="role-emoji">👨‍👩‍👧</span>
+        <strong>보호자</strong><br><small>가족 열람</small>
+      </button>
+    </div>
+    <input id="loginId" class="login-input" type="text" placeholder="아이디를 입력하세요" autocomplete="off">
+    <input id="loginPw" class="login-input" type="password" placeholder="비밀번호 (힌트: 1234)">
+    <div id="loginRoleErr"></div>
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <p class="login-hint">💡 비밀번호: 1234 / PIN: 1234</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  GNB (데스크탑)
+════════════════════════════════════ -->
+<nav class="gnb">
+  <div class="gnb-brand"><span>🦉</span>ARND</div>
+  <div class="gnb-tabs">
+    <button class="gnb-tab" data-page="p1" onclick="navigate('p1')">🏠 대시보드</button>
+    <button class="gnb-tab" data-page="p2" onclick="navigate('p2')">👥 어르신목록</button>
+    <button class="gnb-tab" data-page="p4" onclick="navigate('p4')">📊 보고서</button>
+    <button class="gnb-tab" data-page="p6" onclick="navigate('p6')">📢 공지</button>
+    <button class="gnb-tab" data-page="p5" onclick="navigate('p5')">⚙️ 설정</button>
+  </div>
+  <div class="gnb-right">
+    <div class="gnb-search-wrap">
+      <input class="gnb-search" id="gnbSearch" placeholder="🔍 어르신 검색" oninput="onGnbSearch(this.value)">
+    </div>
+    <button class="gnb-bell" onclick="onBellClick()">🔔<span class="bell-badge" id="bellBadge"></span></button>
+    <div class="gnb-profile" id="gnbProfile">
+      <span id="gnbName">-</span>
+      <span class="gnb-role-badge" id="gnbRoleBadge">-</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 다크</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════
+  모바일 헤더
+════════════════════════════════════ -->
+<div id="mobileHeader">
+  <span class="mh-brand">🦉 ARND</span>
+  <div class="mh-right">
+    <button class="gnb-bell" onclick="onBellClick()">🔔<span class="bell-badge" id="bellBadgeMob"></span></button>
+    <button class="theme-toggle" onclick="toggleTheme()" style="font-size:11px;padding:4px 8px">🌙</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  바텀 내비 (모바일)
+════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <div class="bnav-item" data-page="p1" onclick="navigate('p1')"><span class="bnav-icon">🏠</span>대시보드</div>
+  <div class="bnav-item" data-page="p2" onclick="navigate('p2')"><span class="bnav-icon">👥</span>목록</div>
+  <div class="bnav-item" data-page="p4" onclick="navigate('p4')"><span class="bnav-icon">📊</span>보고서</div>
+  <div class="bnav-item" data-page="p6" onclick="navigate('p6')"><span class="bnav-icon">📢</span>공지</div>
+  <div class="bnav-item" data-page="p5" onclick="navigate('p5')"><span class="bnav-icon">⚙️</span>설정</div>
+</nav>
+
+<!-- ════════════════════════════════════
+  p1 대시보드
+════════════════════════════════════ -->
+<div id="p1" class="page">
+  <div class="page-wrap">
+    <div class="weather-bar">
+      <div class="wb-temp">26°</div>
+      <div class="wb-info">
+        <div class="wb-loc">📍 충남 아산시</div>
+        <div class="wb-desc">☀️ 맑음 — 오늘도 어르신 케어 화이팅!</div>
+        <div class="wb-chips">
+          <span class="wb-chip">습도 58%</span>
+          <span class="wb-chip">자외선 높음</span>
+          <span class="wb-chip warn">⚠️ 고온 주의</span>
+        </div>
+      </div>
+    </div>
+    <div id="noticeBannerArea"></div>
+    <p class="sec-lbl" id="dashDateLbl">오늘 현황 요약</p>
+    <div class="hero-grid" id="heroGrid">
+      <div class="hero-card" onclick="dashFilter(null)">
+        <div class="hero-val" id="hv-total">48</div>
+        <div class="hero-lbl">전체 어르신</div>
+      </div>
+      <div class="hero-card hc-orange" onclick="dashFilter('food')">
+        <div class="hero-val" id="hv-food" style="color:var(--orange)">-</div>
+        <div class="hero-lbl">🍽 식습관 주의</div>
+      </div>
+      <div class="hero-card hc-purple" onclick="dashFilter('sleep')">
+        <div class="hero-val" id="hv-sleep" style="color:var(--purple)">-</div>
+        <div class="hero-lbl">😴 수면 주의</div>
+      </div>
+      <div class="hero-card" onclick="dashFilter('social')">
+        <div class="hero-val" id="hv-social">-</div>
+        <div class="hero-lbl">🤝 사회관계 주의</div>
+      </div>
+      <div class="hero-card hc-red" onclick="dashFilter('warn')">
+        <div class="hero-val" id="hv-warn" style="color:var(--red)">-</div>
+        <div class="hero-lbl">🚨 조치 필요</div>
+      </div>
+    </div>
+    <div id="filterLabel">
+      <span id="filterLabelTxt"></span>
+      <button class="filter-clear" onclick="dashFilter(null)">✕</button>
+    </div>
+    <div class="sec-hd">
+      <h3>🚨 우선 확인 대상</h3>
+      <a onclick="navigate('p2')">전체 목록 보기 →</a>
+    </div>
+    <div id="priorityList"></div>
+    <div class="pager">
+      <button class="pg active">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">›</button>
+    </div>
+    <div class="dcrd" id="memoSectionWrapper">
+      <div style="font-size:15px;font-weight:800;margin-bottom:10px">
+        📝 특이사항 메모
+        <span class="memo-count-badge" id="memoCountBadge">0</span>
+      </div>
+      <textarea class="memo-ta" id="memoInput" placeholder="인수인계 메모를 입력하세요..."></textarea>
+      <div class="memo-btns">
+        <button class="memo-sv" onclick="saveDashMemo()">💾 저장</button>
+        <button class="goto-report-btn" id="gotoReportBtn" onclick="navigate('p4')">📊 일일 보고서로 가기</button>
+      </div>
+      <div class="memo-hist" id="memoHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  p2 어르신 목록
+════════════════════════════════════ -->
+<div id="p2" class="page">
+  <div class="page-wrap">
+    <p class="sec-lbl">어르신 모니터링 목록 — 전체 48명</p>
+    <div class="search-bar">
+      <div class="search-wrap">
+        <input id="searchInput" placeholder="🔍 이름 또는 초성으로 검색 (예: 김영희, ㄱㅇㅎ)" oninput="filterPatients(this.value)">
+        <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()">✕</button>
+      </div>
+      <div id="chosungHintArea"></div>
+    </div>
+    <div class="twrap">
+      <table>
+        <thead>
+          <tr>
+            <th>이름</th><th>성별/나이</th><th>등급</th><th>호실</th>
+            <th>식습관</th><th>수면</th><th>사회관계</th><th>상태</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button class="pg">‹</button>
+      <button class="pg active">1</button><button class="pg">2</button><button class="pg">3</button>
+      <button class="pg">4</button><button class="pg">5</button><button class="pg">›</button>
+    </div>
+    <div class="pcrd-grid">
+      <div class="pcrd" onclick="showToast('공공데이터 API 연동 준비 중입니다')">
+        <div class="pcrd-icon">🌡️</div>
+        <div class="pcrd-title">오늘 아산시 기온</div>
+        <div class="pcrd-val">26°C</div>
+      </div>
+      <div class="pcrd gold" onclick="showToast('공공데이터 API 연동 준비 중입니다')">
+        <div class="pcrd-icon">☀️</div>
+        <div class="pcrd-title">자외선 지수</div>
+        <div class="pcrd-val pcrd-val-gold" style="color:var(--gold)">높음</div>
+      </div>
+      <div class="pcrd purple" onclick="showToast('공공데이터 API 연동 준비 중입니다')">
+        <div class="pcrd-icon">💊</div>
+        <div class="pcrd-title">금일 복약 이행률</div>
+        <div class="pcrd-val" style="color:var(--purple)">84.3%</div>
+      </div>
+    </div>
+    <div class="rgrid">
+      <div class="rcrd" onclick="navigate('p4')">
+        <div class="rcrd-icon">📋</div>
+        <div class="rcrd-lbl">주간 보고서</div>
+        <div class="rcrd-val">7건</div>
+      </div>
+      <div class="rcrd" onclick="navigate('p4')">
+        <div class="rcrd-icon">📅</div>
+        <div class="rcrd-lbl">월간 보고서</div>
+        <div class="rcrd-val">2건</div>
+      </div>
+      <div class="rcrd" onclick="showToast('케어 완료율 89.6%')">
+        <div class="rcrd-icon">✅</div>
+        <div class="rcrd-lbl">케어 완료</div>
+        <div class="rcrd-val">43명</div>
+      </div>
+      <div class="rcrd" onclick="showToast('낙상 사고 0건 — 안전한 한 주입니다')">
+        <div class="rcrd-icon">🛡️</div>
+        <div class="rcrd-lbl">이번 주 낙상</div>
+        <div class="rcrd-val" style="color:var(--gold)">0건</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 모바일 카드 목록 (p2 대체) -->
+<div id="mobilePatientList"></div>
+
+<!-- ════════════════════════════════════
+  p3 어르신 상세
+════════════════════════════════════ -->
+<div id="p3" class="page">
+  <div class="page-wrap">
+    <div class="d-header">
+      <div class="breadcrumb">모니터링 목록 › <span id="detailBreadName">-</span> 상세</div>
+      <button class="back-btn" onclick="navigate('p2')">← 뒤로가기</button>
+    </div>
+    <!-- 프로필 카드 -->
+    <div class="dtop" id="dtop">
+      <div>
+        <div class="avatar-wrap">
+          <div class="avatar" id="avatarEl" onclick="document.getElementById('avatarInput').click()">👴</div>
+          <input type="file" id="avatarInput" class="avatar-input" accept="image/*" onchange="changeAvatar(this)">
+        </div>
+      </div>
+      <div>
+        <div class="d-name" id="detailName">-</div>
+        <div class="d-meta" id="detailMeta">-</div>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar-lbl">종합 위험도</div>
+          <div class="risk-bar-bg"><div class="risk-bar-fill" id="riskBarFill" style="width:0%"></div></div>
+        </div>
+        <div class="d-contacts" id="detailContacts"></div>
+      </div>
+    </div>
+    <!-- 접근 제한 배너 (guardian) -->
+    <div class="access-restrict" id="accessRestrict">🔒 보호자 모드 — 복약 토글 및 메모 작성은 제한됩니다</div>
+    <!-- 공공데이터 조언 -->
+    <p class="sec-lbl">📡 공공데이터 맞춤 케어 조언</p>
+    <div id="adviceGrid"></div>
+    <!-- 케어 현황 요약 -->
+    <p class="sec-lbl">📈 케어 현황 요약 (최근 7일)</p>
+    <div id="careSummary"></div>
+    <!-- 복약 현황 -->
+    <p class="sec-lbl">💊 복약 현황</p>
+    <div id="medList"></div>
+    <div id="medReject"></div>
+    <!-- 식사 기록 -->
+    <p class="sec-lbl">🍽 식사 기록</p>
+    <div id="mealCal"></div>
+    <!-- 수면 기록 -->
+    <p class="sec-lbl">😴 수면 기록</p>
+    <div id="sleepInfo"></div>
+    <!-- 사회관계 -->
+    <p class="sec-lbl">🤝 사회관계 · 활동</p>
+    <div id="socialInfo"></div>
+    <!-- 변화 추이 차트 -->
+    <p class="sec-lbl">📉 변화 추이 차트</p>
+    <div id="chartSection">
+      <div class="chart-hd">
+        <h4>최근 7일 변화 추이</h4>
+        <div class="chart-mode-btns">
+          <button class="chart-mode-btn active" id="btnLine" onclick="setChartMode('line')">📈 선형</button>
+          <button class="chart-mode-btn" id="btnBar" onclick="setChartMode('bar')">📊 막대</button>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--orange)"></span>식습관</span>
+        <span class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--purple)"></span>수면</span>
+        <span class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--main)"></span>사회관계</span>
+      </div>
+      <svg id="trendSvg" height="200" viewBox="0 0 600 200"></svg>
+    </div>
+    <!-- 일일 타임라인 -->
+    <div id="dailyTimeline" style="margin-top:12px">
+      <div class="tl-toggle" onclick="toggleTimeline()">
+        <span>📋 일일 타임라인 보기</span><span id="tlArrow">▾</span>
+      </div>
+      <div class="tl-body" id="tlBody">
+        <div class="tl-tabs" id="tlTabs"></div>
+        <div class="tl-graph-wrap" id="tlGraphWrap">
+          <div class="tl-graph-legend">
+            <span><i style="background:var(--orange)"></i>식습관</span>
+            <span><i style="background:var(--purple)"></i>수면</span>
+            <span><i style="background:var(--main)"></i>사회관계</span>
+          </div>
+          <svg id="tlChartSvg" height="130"></svg>
+        </div>
+        <div class="tl-items" id="tlItems"></div>
+      </div>
+    </div>
+    <!-- 기기 현황 -->
+    <p class="sec-lbl" style="margin-top:14px">🖥 기기 운영 현황</p>
+    <div id="devGrid"></div>
+    <!-- 보호자 PDF 카드 -->
+    <div id="guardianPdfCard">
+      <div class="pdf-card-title">📄 보호자 케어 리포트</div>
+      <div class="pdf-card-desc">담당 어르신의 최근 1주 케어 현황을 다운로드하세요</div>
+      <button class="btn-main btn" onclick="downloadGuardianPdf()">📥 PDF 다운로드</button>
+    </div>
+    <!-- 특이사항 메모 -->
+    <p class="sec-lbl" style="margin-top:14px">📝 특이사항 메모</p>
+    <div class="dcrd">
+      <textarea class="memo-ta" id="detailMemoInput" placeholder="특이사항을 입력하세요..."></textarea>
+      <button class="memo-sv" onclick="saveDetailMemo()" style="margin-bottom:8px">💾 저장</button>
+      <div class="memo-role-hint" id="memoRoleHint"></div>
+      <div class="memo-hist" id="detailMemoHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  p4 보고서
+════════════════════════════════════ -->
+<div id="p4" class="page">
+  <div class="page-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <p class="sec-lbl" style="margin-bottom:0">📊 케어 성과 보고서</p>
+      <button class="pdf-btn" onclick="exportPdf()">📥 PDF 내보내기</button>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <p class="sec-title">📊 영역별 성과 지표</p>
+    <div class="stat-grid" id="statGrid"></div>
+    <p class="sec-title">🏆 사업추진 핵심 성과</p>
+    <div class="stat-grid" id="achieveGrid"></div>
+    <p class="sec-title">📁 보고서 목록</p>
+    <div class="rlist" id="reportList"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  p5 설정
+════════════════════════════════════ -->
+<div id="p5" class="page">
+  <div class="page-wrap">
+    <p class="sec-lbl">⚙️ 설정</p>
+    <div class="settings-list">
+      <div class="settings-item" onclick="showToast('알림 설정을 변경합니다.')">
+        <span class="settings-icon">🔔</span>
+        <div class="settings-text">
+          <div class="settings-title">알림 설정</div>
+          <div class="settings-sub">이상 징후·복약 알림 관리</div>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="showToast('프로필 정보를 수정합니다.')">
+        <span class="settings-icon">👤</span>
+        <div class="settings-text">
+          <div class="settings-title">내 프로필</div>
+          <div class="settings-sub" id="settingProfileInfo">-</div>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-item" onclick="showToast('담당자 관리 화면으로 이동합니다.')">
+        <span class="settings-icon">🏥</span>
+        <div class="settings-text">
+          <div class="settings-title">센터 · 담당자 관리</div>
+          <div class="settings-sub">햇살요양원 팀 관리</div>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  p6 공지
+════════════════════════════════════ -->
+<div id="p6" class="page">
+  <div class="page-wrap">
+    <p class="sec-lbl">📢 공지사항</p>
+    <!-- 목록 뷰 -->
+    <div id="noticeListView">
+      <div class="notice-toolbar">
+        <button class="notice-write-btn" onclick="showNoticeWrite()">✏️ 공지 작성</button>
+        <div class="notice-tabs">
+          <button class="ntab active" onclick="filterNotice('all')">전체</button>
+          <button class="ntab" onclick="filterNotice('urgent')">긴급</button>
+          <button class="ntab" onclick="filterNotice('notice')">공지</button>
+          <button class="ntab" onclick="filterNotice('guide')">지침</button>
+          <button class="ntab" onclick="filterNotice('event')">행사</button>
+        </div>
+        <span class="notice-count" id="noticeCount">0건</span>
+      </div>
+      <div id="noticeList"></div>
+    </div>
+    <!-- 상세 뷰 -->
+    <div id="noticeDetailView">
+      <div class="nd-header">
+        <button class="nd-back" onclick="showNoticeList()">← 목록</button>
+      </div>
+      <div id="nd-tag"></div>
+      <div id="nd-title"></div>
+      <div id="nd-meta"></div>
+      <div id="nd-body"></div>
+      <button id="nd-delete-btn" onclick="deleteNotice()">🗑 삭제</button>
+    </div>
+    <!-- 작성 뷰 -->
+    <div id="noticeWriteView">
+      <div class="nw-header">
+        <button class="nw-back" onclick="showNoticeList()">← 목록</button>
+        <span style="font-size:16px;font-weight:800">공지 작성</span>
+      </div>
+      <div class="nw-field">
+        <div class="nw-label">분류</div>
+        <select id="nf-type" class="nw-select">
+          <option value="urgent">🚨 긴급</option>
+          <option value="notice" selected>📢 공지</option>
+          <option value="guide">📋 지침</option>
+          <option value="event">🎉 행사</option>
+        </select>
+      </div>
+      <div class="nw-field">
+        <div class="nw-label">제목</div>
+        <input id="nf-title" class="nw-input" placeholder="제목을 입력하세요">
+      </div>
+      <div class="nw-field">
+        <div class="nw-label">내용</div>
+        <textarea id="nf-body" class="nw-textarea" placeholder="내용을 입력하세요"></textarea>
+      </div>
+      <div class="nw-field">
+        <div class="nw-label">수신 대상</div>
+        <div class="nw-targets" id="nfTargets">
+          <span class="nw-chip selected" data-target="전체" onclick="toggleTarget(this)">전체</span>
+          <span class="nw-chip" data-target="관리자" onclick="toggleTarget(this)">관리자</span>
+          <span class="nw-chip" data-target="중간관리자" onclick="toggleTarget(this)">중간관리자</span>
+          <span class="nw-chip" data-target="보호자" onclick="toggleTarget(this)">보호자</span>
+        </div>
+        <div class="nw-pin-row">
+          <input type="checkbox" id="nf-pin"><label for="nf-pin">상단 고정</label>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitNotice()">게시하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  PIN 오버레이
+════════════════════════════════════ -->
+<div id="pwOverlay" onclick="onOverlayClick(event)">
+  <div id="pwBox">
+    <div class="pw-title">🔐 본인 확인</div>
+    <div class="pw-sub" id="pwSubMsg">PIN 번호 4자리를 입력하세요</div>
+    <div class="pw-dots">
+      <span class="pw-dot" id="dot0"></span>
+      <span class="pw-dot" id="dot1"></span>
+      <span class="pw-dot" id="dot2"></span>
+      <span class="pw-dot" id="dot3"></span>
+    </div>
+    <input id="pwInput" type="password" inputmode="numeric" maxlength="4"
+      placeholder="····" oninput="onPinInput(this.value)" onkeydown="if(event.key==='Escape')closePIN()">
+    <div id="pwErr"></div>
+    <div class="pw-btns">
+      <button class="pw-cancel" onclick="closePIN()">취소</button>
+      <button class="pw-confirm" onclick="submitPIN()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  공통 모달
+════════════════════════════════════ -->
+<div id="modal" onclick="onModalOverlayClick(event)">
+  <div class="modal-inner">
+    <div class="modal-hd">
+      <span class="modal-title" id="modalTitle"></span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  식사 6개월 캘린더
+════════════════════════════════════ -->
+<div id="mealCalModal" class="cal-modal-overlay" onclick="onCalOverlayClick(event,'mealCalModal')">
+  <div class="cal-modal">
+    <div class="cal-modal-hd">
+      <span class="cal-modal-title">🍽 식사 기록 — <span id="mealCalPatientName"></span></span>
+      <button class="cal-close" onclick="closeCal('mealCalModal')">✕</button>
+    </div>
+    <div class="cal-month-tabs" id="mealMonthTabs"></div>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calNav('meal',-1)">‹</button>
+      <span class="cal-nav-lbl" id="mealCalLbl"></span>
+      <button class="cal-nav-btn" onclick="calNav('meal',1)">›</button>
+    </div>
+    <div class="cal-grid" id="mealCalGrid"></div>
+    <div class="cal-legend">
+      <span><span class="cal-dot" style="background:#38a169"></span>완식</span>
+      <span><span class="cal-dot" style="background:var(--orange)"></span>반식</span>
+      <span><span class="cal-dot" style="background:var(--red)"></span>결식</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  수면 6개월 캘린더
+════════════════════════════════════ -->
+<div id="sleepCalModal" class="cal-modal-overlay" onclick="onCalOverlayClick(event,'sleepCalModal')">
+  <div class="cal-modal">
+    <div class="cal-modal-hd">
+      <span class="cal-modal-title">😴 수면 기록 — <span id="sleepCalPatientName"></span></span>
+      <button class="cal-close" onclick="closeCal('sleepCalModal')">✕</button>
+    </div>
+    <div class="cal-month-tabs" id="sleepMonthTabs"></div>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calNav('sleep',-1)">‹</button>
+      <span class="cal-nav-lbl" id="sleepCalLbl"></span>
+      <button class="cal-nav-btn" onclick="calNav('sleep',1)">›</button>
+    </div>
+    <div class="cal-grid" id="sleepCalGrid"></div>
+    <div class="cal-legend">
+      <span><span class="cal-dot" style="background:var(--main)"></span>6h↑</span>
+      <span><span class="cal-dot" style="background:var(--orange)"></span>5~6h</span>
+      <span><span class="cal-dot" style="background:var(--red)"></span>5h↓</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  토스트
+════════════════════════════════════ -->
+<div id="toast"></div>
+<div id="autoNoticeToast" onclick="closeAutoNotice()">
+  <div class="ant-title" id="antTitle"></div>
+  <div class="ant-body" id="antBody"></div>
+</div>
+
+<!-- ════════════════════════════════════
+  푸터
+════════════════════════════════════ -->
+<footer class="app-footer">
+  <strong>ARND 케어링크</strong> v1.0 &nbsp;·&nbsp; 햇살요양원 &nbsp;·&nbsp; © 2025 ARND
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STEP 2 JS — DATA / STATE / UTILS / PIN / LOGIN / DASHBOARD
+   모든 함수명은 step1 HTML onclick과 1:1 매핑
+═══════════════════════════════════════════════════════ */
+
+/* ── DATA ─────────────────────────────────────────── */
+const PATIENTS = [
+  {id:1,name:'김영희',gender:'여',age:82,grade:4,room:'101',
+   food:'주의',sleep:'주의',social:'주의',status:'danger',score:92,
+   foodScore:[55,48,42,38,35,30,28],sleepScore:[60,55,50,45,42,38,35],socialScore:[70,65,55,50,45,40,35],
+   mealData:['half','none','none','half','none','none','half'],
+   sleepHours:3.5,sleepBed:'22:30',sleepWake:'04:00',sleepAlert:true,nightWake:4,
+   outing:0,talkScore:30,groupCheck:false,talkDrop:true,
+   meds:[{name:'아스피린 100mg',time:'08:00',done:true},{name:'혈압약',time:'12:00',done:false},{name:'칼슘제',time:'20:00',done:false}],
+   medReject:'복약 거부 이력: 6/20 혈압약 거부, 6/22 칼슘제 거부',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'주의',st:'warn'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'},{icon:'🩺',name:'혈압계',stat:'오류',st:'err'}],
+   memos:['6/24 야간 수면 불안정, 야간 각성 4회 관찰','6/23 식사량 급격히 감소, 보호자 연락 필요'],
+   caregiver:'이서연',guardian:'김민준 (딸) 010-1234-5678'},
+  {id:2,name:'이철수',gender:'남',age:78,grade:3,room:'102',
+   food:'정상',sleep:'주의',social:'정상',status:'warning',score:71,
+   foodScore:[70,72,68,75,73,70,72],sleepScore:[55,50,48,52,47,45,43],socialScore:[80,78,82,79,81,80,78],
+   mealData:['full','full','half','full','full','half','full'],
+   sleepHours:4.8,sleepBed:'21:00',sleepWake:'06:00',sleepAlert:false,nightWake:2,
+   outing:2,talkScore:72,groupCheck:true,talkDrop:false,
+   meds:[{name:'당뇨약',time:'07:30',done:true},{name:'혈압약',time:'12:00',done:true},{name:'수면제',time:'21:00',done:false}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'},{icon:'🩺',name:'혈압계',stat:'정상',st:'ok'}],
+   memos:['6/24 수면 중 신음소리, 통증 여부 확인 필요'],
+   caregiver:'이서연',guardian:'이지혜 (아들) 010-2345-6789'},
+  {id:3,name:'박순자',gender:'여',age:85,grade:5,room:'103',
+   food:'주의',sleep:'정상',social:'주의',status:'danger',score:88,
+   foodScore:[40,38,35,32,30,28,25],sleepScore:[75,78,72,76,74,77,75],socialScore:[45,40,38,35,32,30,28],
+   mealData:['none','half','none','none','half','none','none'],
+   sleepHours:6.5,sleepBed:'20:00',sleepWake:'06:30',sleepAlert:false,nightWake:1,
+   outing:0,talkScore:28,groupCheck:false,talkDrop:true,
+   meds:[{name:'심장약',time:'08:00',done:true},{name:'이뇨제',time:'12:00',done:true},{name:'비타민D',time:'18:00',done:false}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'주의',st:'warn'},{icon:'🩺',name:'혈압계',stat:'정상',st:'ok'}],
+   memos:['6/24 식욕 없음 호소, 물만 조금 드심','6/22 외출 거부, 방에서 혼자 계심'],
+   caregiver:'이서연',guardian:'박미래 (딸) 010-3456-7890'},
+  {id:4,name:'최기동',gender:'남',age:76,grade:3,room:'201',
+   food:'정상',sleep:'정상',social:'정상',status:'normal',score:28,
+   foodScore:[85,88,82,86,84,87,85],sleepScore:[88,85,90,87,89,86,88],socialScore:[90,88,92,89,91,90,88],
+   mealData:['full','full','full','full','full','full','full'],
+   sleepHours:7.5,sleepBed:'21:30',sleepWake:'06:00',sleepAlert:false,nightWake:0,
+   outing:4,talkScore:90,groupCheck:true,talkDrop:false,
+   meds:[{name:'혈압약',time:'08:00',done:true},{name:'관절약',time:'12:00',done:true}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'},{icon:'🩺',name:'혈압계',stat:'정상',st:'ok'}],
+   memos:[],
+   caregiver:'이서연',guardian:'최수진 (딸) 010-4567-8901'},
+  {id:5,name:'정말순',gender:'여',age:80,grade:4,room:'202',
+   food:'주의',sleep:'정상',social:'정상',status:'warning',score:55,
+   foodScore:[60,55,52,58,50,48,45],sleepScore:[80,78,82,79,81,80,78],socialScore:[75,78,72,76,74,77,75],
+   mealData:['half','half','none','half','half','full','half'],
+   sleepHours:6.8,sleepBed:'22:00',sleepWake:'05:30',sleepAlert:false,nightWake:1,
+   outing:2,talkScore:75,groupCheck:true,talkDrop:false,
+   meds:[{name:'당뇨약',time:'07:30',done:true},{name:'혈압약',time:'12:00',done:true},{name:'비타민',time:'18:00',done:true}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'}],
+   memos:['6/23 식사량 50% 수준, 식욕 저하 호소'],
+   caregiver:'이서연',guardian:'정승우 (아들) 010-5678-9012'},
+  {id:6,name:'한복순',gender:'여',age:88,grade:5,room:'203',
+   food:'정상',sleep:'주의',social:'주의',status:'danger',score:83,
+   foodScore:[78,80,75,82,79,81,80],sleepScore:[40,38,35,42,38,36,34],socialScore:[35,32,30,38,34,30,28],
+   mealData:['full','full','full','half','full','full','full'],
+   sleepHours:4.2,sleepBed:'23:00',sleepWake:'04:00',sleepAlert:true,nightWake:3,
+   outing:0,talkScore:32,groupCheck:false,talkDrop:true,
+   meds:[{name:'수면제',time:'21:00',done:false},{name:'항불안제',time:'09:00',done:true},{name:'혈압약',time:'12:00',done:true}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'주의',st:'warn'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'}],
+   memos:['6/24 야간 불면, 복도 배회 관찰'],
+   caregiver:'이서연',guardian:'한지수 (딸) 010-6789-0123'},
+  {id:7,name:'오영철',gender:'남',age:73,grade:2,room:'301',
+   food:'정상',sleep:'정상',social:'정상',status:'normal',score:18,
+   foodScore:[90,88,92,89,91,90,88],sleepScore:[92,90,88,91,89,90,92],socialScore:[88,90,92,89,91,88,90],
+   mealData:['full','full','full','full','full','full','full'],
+   sleepHours:8.0,sleepBed:'22:00',sleepWake:'06:00',sleepAlert:false,nightWake:0,
+   outing:5,talkScore:92,groupCheck:true,talkDrop:false,
+   meds:[{name:'혈압약',time:'08:00',done:true}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'}],
+   memos:[],
+   caregiver:'이서연',guardian:'오민재 (아들) 010-7890-1234'},
+  {id:8,name:'윤말례',gender:'여',age:79,grade:3,room:'302',
+   food:'주의',sleep:'주의',social:'정상',status:'warning',score:62,
+   foodScore:[62,58,55,60,57,53,50],sleepScore:[50,48,52,47,50,46,44],socialScore:[80,78,82,79,81,80,78],
+   mealData:['half','half','half','full','half','none','half'],
+   sleepHours:5.2,sleepBed:'22:30',sleepWake:'05:00',sleepAlert:false,nightWake:2,
+   outing:3,talkScore:80,groupCheck:true,talkDrop:false,
+   meds:[{name:'관절약',time:'08:00',done:true},{name:'혈압약',time:'12:00',done:true},{name:'수면보조제',time:'21:30',done:false}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'🌡️',name:'체온계',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'}],
+   memos:['6/23 무릎 통증 호소, 진통제 처방 필요'],
+   caregiver:'이서연',guardian:'윤서현 (딸) 010-8901-2345'},
+  {id:9,name:'강덕수',gender:'남',age:81,grade:4,room:'303',
+   food:'정상',sleep:'정상',social:'주의',status:'warning',score:47,
+   foodScore:[75,78,72,76,74,77,75],sleepScore:[82,80,85,81,83,80,82],socialScore:[40,38,42,35,38,36,34],
+   mealData:['full','full','half','full','full','full','half'],
+   sleepHours:7.0,sleepBed:'21:00',sleepWake:'06:00',sleepAlert:false,nightWake:1,
+   outing:1,talkScore:36,groupCheck:false,talkDrop:true,
+   meds:[{name:'당뇨약',time:'07:30',done:true},{name:'혈압약',time:'12:00',done:true},{name:'눈약',time:'09:00',done:true}],
+   medReject:'',
+   devices:[{icon:'💓',name:'심박 모니터',stat:'정상',st:'ok'},{icon:'📡',name:'낙상감지',stat:'정상',st:'ok'}],
+   memos:['6/24 타 어르신과 대화 단절, 혼자 있으려 함'],
+   caregiver:'이서연',guardian:'강현수 (딸) 010-9012-3456'}
+];
+
+/* 목록용 더미 48명 (id 10~48) */
+const DUMMY_NAMES=['이갑순','박명자','김복희','정순자','최영자','한말숙','오정희','윤봉례','장순옥','임말순','서덕순','신복순','권영희','황갑순','안말례','문순자','홍명자','양복례','조정자','남영옥','변옥순','엄갑수','방순자','원복례','피덕순','탁말순','구영자','설복희','표정자','봉갑순','강말례','도영희','류순자','백복순','심명자','지말순','육덕순','하갑순','경영자','형복례','라정희','나순자','사말순','마명자','차덕순','자복희','거정자','파갑순'];
+const DUMMY_STATUS=['normal','normal','normal','warning','normal','danger','normal','normal','warning','normal','normal','normal','warning','normal','normal','normal','danger','normal','normal','warning'];
+for(let i=0;i<DUMMY_NAMES.length;i++){
+  const s=DUMMY_STATUS[i%DUMMY_STATUS.length];
+  PATIENTS.push({
+    id:i+10,name:DUMMY_NAMES[i],gender:i%2===0?'여':'남',
+    age:65+Math.floor(i*0.7)%25,grade:(i%4)+2,room:`${Math.floor(i/4)+1}0${(i%4)+1}`,
+    food:i%5===0?'주의':'정상',sleep:i%7===0?'주의':'정상',social:i%11===0?'주의':'정상',
+    status:s,score:s==='danger'?75+i%15:s==='warning'?40+i%25:10+i%20,
+    mealData:['full','full','half','full','full','full','half'],
+    meds:[],devices:[],memos:[],caregiver:'이서연',guardian:'-'
+  });
+}
+
+let NOTICES=[
+  {id:1,type:'urgent',pin:true,title:'[긴급] 김영희 어르신 야간 낙상 위험 증가',body:'김영희 어르신(101호)의 최근 3일간 야간 각성 횟수가 급증하였습니다.\n야간 순회 시 특별 주의 바랍니다.\n침대 안전 레일 점검 완료 요망.',author:'김미래 팀장',date:'2025-06-24',targets:'전체',read:false},
+  {id:2,type:'notice',pin:true,title:'7월 복약 스케줄 변경 안내',body:'7월 1일부터 오전 복약 시간이 08:00 → 08:30으로 변경됩니다.\n해당 내용을 담당 어르신께 미리 안내해 주세요.',author:'김미래 팀장',date:'2025-06-23',targets:'전체',read:false},
+  {id:3,type:'guide',pin:false,title:'고온기 수분 섭취 관리 지침',body:'기온 30도 이상 시 어르신 1인당 하루 최소 1.5L 수분 섭취를 확인하세요.\n식사 시 물 한 컵 제공 의무화합니다.',author:'김미래 팀장',date:'2025-06-22',targets:'중간관리자',read:true},
+  {id:4,type:'event',pin:false,title:'7월 생신 어르신 파티 준비',body:'7월 생신 어르신: 이철수(7/5), 정말순(7/18)\n준비 담당: 이서연 생활지원사\n예산: 팀장 승인 후 집행',author:'김미래 팀장',date:'2025-06-20',targets:'전체',read:true},
+  {id:5,type:'notice',pin:false,title:'교대 근무 인수인계 절차 강화',body:'인수인계 시 구두 전달 금지, 시스템 메모 필수 입력으로 변경합니다.\n6/25부터 적용.',author:'김미래 팀장',date:'2025-06-19',targets:'중간관리자',read:true}
+];
+
+/* ── STATE ────────────────────────────────────────── */
+let ROLE=null, CUR_PATIENT=null, PIN_TARGET=null, PIN_READONLY=false, PIN_BUF='';
+let CHART_MODE='line', NOTICE_FILTER='all', DASH_FILTER=null;
+let CURRENT_NOTICE_ID=null, TOAST_TIMER=null, AUTO_NOTICE_TIMER=null;
+let CAL_MONTH={meal:new Date(2025,5,1), sleep:new Date(2025,5,1)};
+let DASH_MEMOS=[], DETAIL_MEMOS={};
+
+/* ── UTILS ────────────────────────────────────────── */
+function showToast(msg,dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(TOAST_TIMER);
+  TOAST_TIMER=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function navigate(pageId){
+  const ROLE_PAGES={
+    admin:['p1','p2','p3','p4','p5','p6'],
+    mid:['p1','p2','p3','p6'],
+    guardian:['p1','p2','p3','p6']
+  };
+  const allowed=ROLE_PAGES[ROLE]||[];
+  if(!allowed.includes(pageId)){
+    showToast('⛔ 접근 권한이 없습니다');return;
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(pageId);
+  if(el) el.classList.add('active');
+
+  /* 모바일 카드 목록 가시성 */
+  const mob=document.getElementById('mobilePatientList');
+  if(mob) mob.style.display=(pageId==='p2'&&window.innerWidth<=768)?'block':'none';
+
+  /* GNB 탭 + 바텀 내비 동기화 */
+  document.querySelectorAll('.gnb-tab').forEach(t=>{
+    t.classList.toggle('active',t.dataset.page===pageId);
+  });
+  document.querySelectorAll('.bnav-item').forEach(t=>{
+    t.classList.toggle('active',t.dataset.page===pageId);
+  });
+
+  /* p1 진입 시 대시보드 렌더 */
+  if(pageId==='p1') renderDashboard();
+  /* p2 진입 시 테이블 렌더 */
+  if(pageId==='p2') renderTable(PATIENTS);
+  /* p4 진입 시 보고서 렌더 */
+  if(pageId==='p4') renderReport();
+  /* p6 진입 시 공지 목록 */
+  if(pageId==='p6'){showNoticeList();renderNoticeList();}
+  /* 스크롤 초기화 */
+  window.scrollTo(0,0);
+}
+
+function updateGNB(){
+  const nameMap={admin:'김미래 팀장',mid:'이서연 생활지원사',guardian:'보호자 (김민준)'};
+  const labelMap={admin:'최종관리자',mid:'중간관리자',guardian:'보호자'};
+  document.getElementById('gnbName').textContent=nameMap[ROLE]||'';
+  document.getElementById('gnbRoleBadge').textContent=labelMap[ROLE]||'';
+  document.getElementById('settingProfileInfo').textContent=
+    `${nameMap[ROLE]} · ${labelMap[ROLE]} · 햇살요양원`;
+
+  /* 역할 배지 컬러 */
+  const gnbProfile=document.getElementById('gnbProfile');
+  gnbProfile.className=`gnb-profile role-${ROLE}`;
+
+  /* 탭 잠금 */
+  const adminOnly=['p4','p5'];
+  const midBlock=['p4','p5'];
+  document.querySelectorAll('.gnb-tab,.bnav-item').forEach(t=>{
+    const pg=t.dataset.page;
+    let locked=false;
+    if(ROLE==='mid'&&midBlock.includes(pg)) locked=true;
+    if(ROLE==='guardian'&&(midBlock.includes(pg)||pg==='p1')) locked=true;
+    t.classList.toggle('tab-locked',locked);
+  });
+}
+
+function updateBellBadge(){
+  const unread=NOTICES.filter(n=>!n.read).length;
+  ['bellBadge','bellBadgeMob'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.toggle('show',unread>0);
+  });
+}
+
+/* 초성 변환 */
+const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function getChosung(str){
+  return str.split('').map(c=>{
+    const code=c.charCodeAt(0)-0xAC00;
+    if(code<0||code>11171) return c;
+    return CHO[Math.floor(code/588)];
+  }).join('');
+}
+function matchChosung(name,q){
+  if(!q.split('').every(c=>CHO.includes(c))) return false;
+  return getChosung(name).startsWith(q)||getChosung(name).includes(q);
+}
+
+function toggleTheme(){
+  const dark=document.body.classList.toggle('dark-mode');
+  localStorage.setItem('theme',dark?'dark':'light');
+  const btn=document.getElementById('themeToggle');
+  btn.textContent=dark?'☀️ 라이트':'🌙 다크';
+  showToast(dark?'🌙 다크모드 적용':'☀️ 라이트모드 적용');
+}
+
+function onBellClick(){
+  const bell=document.querySelector('.gnb-bell');
+  if(bell){bell.classList.add('bell-ring');setTimeout(()=>bell.classList.remove('bell-ring'),700);}
+  navigate('p6');
+}
+
+function onGnbSearch(v){
+  if(!ROLE) return;
+  navigate('p2');
+  filterPatients(v);
+  document.getElementById('searchInput').value=v;
+  document.getElementById('searchClearBtn').classList.toggle('show',v.length>0);
+}
+
+/* ── PIN ──────────────────────────────────────────── */
+function openPIN(patientId,readOnly=false){
+  PIN_TARGET=patientId; PIN_READONLY=readOnly; PIN_BUF='';
+  document.getElementById('pwOverlay').classList.add('show');
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwErr').textContent='';
+  document.querySelectorAll('.pw-dot').forEach(d=>d.classList.remove('filled'));
+  document.getElementById('pwSubMsg').textContent=
+    readOnly?'보호자 확인용 PIN을 입력하세요 (읽기 전용)':'PIN 번호 4자리를 입력하세요';
+  setTimeout(()=>document.getElementById('pwInput').focus(),100);
+}
+
+function closePIN(){
+  document.getElementById('pwOverlay').classList.remove('show');
+  PIN_TARGET=null; PIN_READONLY=false; PIN_BUF='';
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwErr').textContent='';
+  document.querySelectorAll('.pw-dot').forEach(d=>d.classList.remove('filled'));
+}
+
+function onPinInput(v){
+  PIN_BUF=v.replace(/\D/g,'').slice(0,4);
+  document.getElementById('pwInput').value=PIN_BUF;
+  document.querySelectorAll('.pw-dot').forEach((d,i)=>{
+    d.classList.toggle('filled',i<PIN_BUF.length);
+  });
+  if(PIN_BUF.length===4) setTimeout(()=>submitPIN(),0);
+}
+
+function submitPIN(){
+  if(PIN_BUF!=='1234'){
+    const box=document.getElementById('pwBox');
+    document.getElementById('pwErr').textContent='PIN이 올바르지 않습니다. 다시 입력해주세요.';
+    box.classList.add('pw-shake');
+    setTimeout(()=>box.classList.remove('pw-shake'),400);
+    PIN_BUF='';
+    document.getElementById('pwInput').value='';
+    document.querySelectorAll('.pw-dot').forEach(d=>d.classList.remove('filled'));
+    setTimeout(()=>document.getElementById('pwInput').focus(),50);
+    return;
+  }
+  /* closePIN()이 PIN_TARGET을 null로 초기화하므로 먼저 저장 */
+  const targetId=PIN_TARGET;
+  const readOnly=PIN_READONLY;
+  closePIN();
+  const p=PATIENTS.find(x=>x.id===targetId);
+  if(p) openDetail(p, readOnly);
+}
+
+function onOverlayClick(e){
+  if(e.target===document.getElementById('pwOverlay')) closePIN();
+}
+
+/* ── LOGIN ────────────────────────────────────────── */
+let CURRENT_ROLE_SELECTED=null;
+function selectRole(role){
+  CURRENT_ROLE_SELECTED=role;
+  document.querySelectorAll('.role-btn').forEach(b=>{
+    b.classList.toggle('selected',b.dataset.role===role);
+  });
+  document.getElementById('loginRoleErr').textContent='';
+}
+
+function doLogin(){
+  const id=document.getElementById('loginId').value.trim();
+  const pw=document.getElementById('loginPw').value;
+  const err=document.getElementById('loginRoleErr');
+  if(!CURRENT_ROLE_SELECTED){err.textContent='역할을 선택해주세요.';return;}
+  if(!id){err.textContent='아이디를 입력해주세요.';return;}
+  if(pw!=='1234'){err.textContent='비밀번호가 올바르지 않습니다. (힌트: 1234)';return;}
+
+  ROLE=CURRENT_ROLE_SELECTED;
+  const screen=document.getElementById('loginScreen');
+  screen.style.transition='opacity .4s';
+  screen.style.opacity='0';
+  setTimeout(()=>{screen.style.display='none';},400);
+
+  updateGNB();
+  updateBellBadge();
+
+  const nameMap={admin:'김미래 팀장',mid:'이서연 생활지원사',guardian:'보호자 (김민준)'};
+  showToast(`👋 ${nameMap[ROLE]}님, 환영합니다!`,3500);
+
+  /* 날짜 레이블 */
+  const now=new Date();
+  document.getElementById('dashDateLbl').textContent=
+    `오늘 현황 요약 · ${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
+
+  /* 미읽 공지 알림 + 벨 */
+  const unread=NOTICES.filter(n=>!n.read);
+  if(unread.length>0){
+    setTimeout(()=>{
+      ringBell();
+      document.getElementById('antTitle').textContent=`📢 미확인 공지 ${unread.length}건`;
+      document.getElementById('antBody').textContent=unread[0].title;
+      const at=document.getElementById('autoNoticeToast');
+      at.classList.add('show');
+      AUTO_NOTICE_TIMER=setTimeout(()=>at.classList.remove('show'),4500);
+    },1600);
+  }
+
+  /* 화면 전환 — loginScreen fade-out 후 */
+  setTimeout(()=>{
+    renderNoticeBanner();
+    if(ROLE==='admin'){
+      renderDashboard();
+      navigate('p1');
+      document.getElementById('gotoReportBtn').style.display='inline-flex';
+    } else {
+      renderTable(PATIENTS);
+      if(window.innerWidth<=768) renderMobileCards(PATIENTS);
+      navigate('p2');
+      document.getElementById('gotoReportBtn').style.display='none';
+    }
+  },450);
+}
+
+/* Enter 키 로그인 */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('loginScreen').style.display!=='none'
+    &&document.getElementById('loginScreen').style.opacity!=='0'){
+    doLogin();
+  }
+});
+
+function closeAutoNotice(){
+  clearTimeout(AUTO_NOTICE_TIMER);
+  document.getElementById('autoNoticeToast').classList.remove('show');
+}
+
+/* ── DASHBOARD ────────────────────────────────────── */
+function renderDashboard(){
+  /* KPI 수치 */
+  const food=PATIENTS.filter(p=>p.food==='주의').length;
+  const sleep=PATIENTS.filter(p=>p.sleep==='주의').length;
+  const social=PATIENTS.filter(p=>p.social==='주의').length;
+  const warn=PATIENTS.filter(p=>p.status!=='normal').length;
+  document.getElementById('hv-food').textContent=food;
+  document.getElementById('hv-sleep').textContent=sleep;
+  document.getElementById('hv-social').textContent=social;
+  document.getElementById('hv-warn').textContent=warn;
+  renderPriorityList(DASH_FILTER);
+  renderNoticeBanner();
+  renderDashMemoHistory();
+}
+
+function dashFilter(type){
+  DASH_FILTER=type;
+  const fl=document.getElementById('filterLabel');
+  const lblMap={food:'🍽 식습관 주의 필터',sleep:'😴 수면 주의 필터',social:'🤝 사회관계 주의 필터',warn:'🚨 조치 필요 필터'};
+  if(type){
+    fl.classList.add('show');
+    document.getElementById('filterLabelTxt').textContent=lblMap[type]||'';
+  } else {
+    fl.classList.remove('show');
+  }
+  renderPriorityList(type);
+}
+
+function renderPriorityList(filter){
+  let pts=[...PATIENTS].filter(p=>p.foodScore); /* 상세 데이터 있는 9명만 */
+  if(filter==='food') pts=pts.filter(p=>p.food==='주의');
+  else if(filter==='sleep') pts=pts.filter(p=>p.sleep==='주의');
+  else if(filter==='social') pts=pts.filter(p=>p.social==='주의');
+  else if(filter==='warn') pts=pts.filter(p=>p.status!=='normal');
+  else pts=pts.filter(p=>p.status!=='normal');
+  pts.sort((a,b)=>b.score-a.score);
+
+  const list=document.getElementById('priorityList');
+  if(pts.length===0){list.innerHTML='<div style="color:var(--sub);font-size:14px;padding:12px 0">해당 조건의 어르신이 없습니다</div>';return;}
+  list.innerHTML=pts.map((p,i)=>{
+    const rbClass=i===0?'rb1':i===1?'rb2':i===2?'rb3':'rbn';
+    const cardClass=p.status==='danger'?'p-card danger':'p-card warning';
+    const tags=[p.food==='주의'?'<span class="badge badge-orange">식습관</span>':'',
+                p.sleep==='주의'?'<span class="badge badge-purple" style="background:rgba(107,92,165,.12);color:var(--purple)">수면</span>':'',
+                p.social==='주의'?'<span class="badge badge-mint">사회관계</span>':''].filter(Boolean).join(' ');
+    return `<div class="${cardClass}" onclick="onPatientClick(${p.id})">
+      <div class="rank-badge ${rbClass}">${i+1}</div>
+      <div class="p-card-info">
+        <div class="p-card-name">${p.name} <span style="font-size:12px;color:var(--sub)">${p.age}세 · ${p.grade}등급 · ${p.room}호</span></div>
+        <div class="p-card-meta" style="margin-top:4px">${tags}</div>
+      </div>
+      <div class="p-card-score">${p.score}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderNoticeBanner(){
+  const area=document.getElementById('noticeBannerArea');
+  if(!area) return;
+  let shown=0;
+  let html='';
+  /* pinned 우선, 최대 2개 */
+  const candidates=[...NOTICES].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  for(const n of candidates){
+    if(!n.read && shown<2){
+      const cls=n.type==='urgent'?'notice-banner urgent':'notice-banner';
+      const icon=n.type==='urgent'?'🚨':'📌';
+      html+=`<div class="${cls}" onclick="openNoticeBanner(${n.id})">`+
+        `<span class="notice-banner-icon">${icon}</span>`+
+        `<span class="notice-banner-txt">${n.title}</span>`+
+        `<span class="notice-banner-arrow">›</span></div>`;
+      shown++;
+    }
+  }
+  area.innerHTML=html;
+}
+
+function openNoticeBanner(id){
+  navigate('p6');
+  setTimeout(()=>openNoticeDetail(id),100);
+}
+
+function saveDashMemo(){
+  const ta=document.getElementById('memoInput');
+  const v=ta.value.trim();
+  if(!v){showToast('⚠️ 메모 내용을 입력해주세요');return;}
+  const now=new Date();
+  const dateStr=`${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const nameMap={admin:'김미래 팀장',mid:'이서연',guardian:'보호자'};
+  DASH_MEMOS.unshift({date:dateStr,author:nameMap[ROLE],text:v});
+  ta.value='';
+
+  /* admin + 환자 선택 시 업무지시 공지 자동 생성 */
+  if(ROLE==='admin'&&CUR_PATIENT){
+    NOTICES.unshift({
+      id:Date.now(),type:'notice',pin:false,
+      title:`[업무지시] ${CUR_PATIENT.name} 관련 메모`,
+      body:v,author:'김미래 팀장',
+      date:`2025-06-${now.getDate()}`,targets:'전체',read:false
+    });
+    updateBellBadge();
+    showToast('✅ 메모 저장 및 업무지시 공지 자동 생성됨',4500);
+  } else {
+    showToast('✅ 인수인계 메모 저장됨');
+  }
+
+  /* 배지 애니메이션 */
+  const badge=document.getElementById('memoCountBadge');
+  badge.textContent=DASH_MEMOS.length;
+  badge.style.animation='none';
+  requestAnimationFrame(()=>{badge.style.animation='memoCountPop .3s ease';});
+  renderDashMemoHistory();
+}
+
+function renderDashMemoHistory(){
+  const hist=document.getElementById('memoHistory');
+  if(!hist) return;
+  hist.innerHTML=DASH_MEMOS.length===0
+    ?'<div style="color:var(--sub);font-size:13px">저장된 메모가 없습니다</div>'
+    :DASH_MEMOS.map(m=>`<div class="memo-item"><div class="memo-item-date">${m.date} · ${m.author}</div>${m.text}</div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 3 — PATIENT LIST / DETAIL / CHART / CALENDAR
+   의존: step2의 PATIENTS, ROLE, CUR_PATIENT, CHART_MODE,
+         showToast, navigate, openPIN, matchChosung
+═══════════════════════════════════════════════════════ */
+
+/* ── PATIENT LIST (p2) ────────────────────────────── */
+function renderTable(pts){
+  const tb=document.getElementById('tableBody');
+  if(!tb) return;
+  const statusLbl={normal:'<span class="dot dg"></span>정상',warning:'<span class="dot do"></span>주의',danger:'<span class="dot dr danger-dot"></span>위험'};
+  tb.innerHTML=pts.map(p=>`<tr onclick="onPatientClick(${p.id})">
+    <td><strong>${p.name}</strong></td>
+    <td>${p.gender} / ${p.age}세</td>
+    <td>${p.grade}등급</td>
+    <td>${p.room}호</td>
+    <td>${p.food==='주의'?'<span class="badge badge-orange">주의</span>':'<span class="badge badge-mint">정상</span>'}</td>
+    <td>${p.sleep==='주의'?'<span class="badge" style="background:rgba(107,92,165,.12);color:var(--purple)">주의</span>':'<span class="badge badge-mint">정상</span>'}</td>
+    <td>${p.social==='주의'?'<span class="badge badge-orange">주의</span>':'<span class="badge badge-mint">정상</span>'}</td>
+    <td>${statusLbl[p.status]||''}</td>
+  </tr>`).join('');
+}
+
+function renderMobileCards(pts){
+  const el=document.getElementById('mobilePatientList');
+  if(!el) return;
+  el.innerHTML=pts.map(p=>`<div class="mob-card ${p.status}" onclick="onPatientClick(${p.id})">
+    <div class="mob-card-top">
+      <span class="mob-card-name">${p.name}</span>
+      <span class="mob-card-meta">${p.age}세 · ${p.grade}등급 · ${p.room}호</span>
+    </div>
+    <div class="mob-card-badges">
+      ${p.food==='주의'?'<span class="badge badge-orange">🍽 식습관</span>':''}
+      ${p.sleep==='주의'?'<span class="badge" style="background:rgba(107,92,165,.12);color:var(--purple)">😴 수면</span>':''}
+      ${p.social==='주의'?'<span class="badge badge-mint">🤝 사회관계</span>':''}
+      ${p.status==='normal'?'<span class="badge badge-mint">✅ 정상</span>':''}
+    </div>
+  </div>`).join('');
+}
+
+function filterPatients(q){
+  const clearBtn=document.getElementById('searchClearBtn');
+  const hint=document.getElementById('chosungHintArea');
+  if(clearBtn) clearBtn.classList.toggle('show',q.length>0);
+
+  const isCho=q.length>0&&q.split('').every(c=>'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.includes(c));
+  if(hint) hint.textContent=isCho?`초성 "${q}" 로 검색 중…`:'';
+
+  const filtered=q
+    ? PATIENTS.filter(p=>isCho?matchChosung(p.name,q):p.name.includes(q))
+    : PATIENTS;
+
+  renderTable(filtered);
+  if(window.innerWidth<=768) renderMobileCards(filtered);
+}
+
+function clearSearch(){
+  const si=document.getElementById('searchInput');
+  if(si) si.value='';
+  document.getElementById('searchClearBtn').classList.remove('show');
+  document.getElementById('chosungHintArea').textContent='';
+  renderTable(PATIENTS);
+  if(window.innerWidth<=768) renderMobileCards(PATIENTS);
+}
+
+function onPatientClick(id){
+  const p=PATIENTS.find(x=>x.id===id);
+  if(!p){showToast('어르신 정보를 찾을 수 없습니다');return;}
+  if(!p.meds){showToast(`${p.name} — 상세 데이터 준비 중입니다`);return;}
+  if(ROLE==='admin') openDetail(p,false);
+  else if(ROLE==='mid') openPIN(id,false);
+  else openPIN(id,true);
+}
+
+/* ── PATIENT DETAIL (p3) ──────────────────────────── */
+function openDetail(p, readOnly){
+  CUR_PATIENT=p;
+  const isG=readOnly||(ROLE==='guardian');
+
+  document.getElementById('detailBreadName').textContent=p.name;
+  document.getElementById('detailName').textContent=`${p.name} (${p.gender}, ${p.age}세)`;
+  document.getElementById('detailMeta').textContent=`${p.grade}등급 · ${p.room}호 · 담당: ${p.caregiver||'-'}`;
+
+  /* 전화버튼 포함 연락처 */
+  const gStr=p.guardian||'-';
+  const gNum=(gStr.match(/(\d{3}-\d{4}-\d{4})/)||[])[1]||'';
+  const cNum=p.caregiverPhone||'010-8888-9999';
+  const cName=p.caregiver||'이서연';
+  document.getElementById('detailContacts').innerHTML=
+    `<span style="font-size:13px;color:var(--sub)">👤 ${gStr}</span>`+
+    (gNum?`<a class="tel-btn tel-g" href="tel:${gNum}">📞 보호자</a>`:'')+
+    `<a class="tel-btn" href="tel:${cNum}">📞 담당 ${cName}</a>`;
+
+  /* 위험도 바 */
+  const fill=document.getElementById('riskBarFill');
+  fill.style.width='0%';
+  fill.className='risk-bar-fill '+(p.status==='danger'?'danger':p.status==='warning'?'warning':'');
+  setTimeout(()=>{fill.style.width=p.score+'%';},80);
+
+  const av=document.getElementById('avatarEl');
+  av.textContent=p.gender==='여'?'👵':'👴';
+  av.style.backgroundImage='';
+
+  document.getElementById('accessRestrict').style.display=isG?'block':'none';
+  document.getElementById('guardianPdfCard').style.display=isG?'block':'none';
+
+  /* 역할별 특이사항 힌트 주입 */
+  const hintEl=document.getElementById('memoRoleHint');
+  if(hintEl){
+    if(ROLE==='admin') hintEl.textContent='👑 최종관리자 작성 특이사항은 공지에만 등록됩니다. 일일 타임라인에는 기재되지 않습니다.';
+    else if(ROLE==='mid') hintEl.textContent='👩‍⚕️ 중간관리자 작성 특이사항은 일일 타임라인에만 기재됩니다. 공지에는 등록되지 않습니다.';
+    else hintEl.textContent='';
+  }
+
+  renderAdviceGrid(p);
+  renderCareSummary(p);
+  renderMedList(p,isG);
+  renderMedReject(p);
+  renderMealCal(p);
+  renderSleepInfo(p);
+  renderSocialInfo(p);
+  renderDevGrid(p);
+  renderDetailMemoHistory(p);
+
+  CHART_MODE='line';
+  document.getElementById('btnLine').classList.add('active');
+  document.getElementById('btnBar').classList.remove('active');
+
+  TL_ACTIVE=6;
+  document.getElementById('tlBody').style.display='none';
+  document.getElementById('tlArrow').textContent='▾';
+  renderTimeline(p);
+
+  /* p3 직접 활성화 (navigate ROLE 체크 우회) */
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('p3').classList.add('active');
+  document.getElementById('mobilePatientList').style.display='none';
+  document.querySelectorAll('.gnb-tab,.bnav-item').forEach(t=>t.classList.toggle('active',t.dataset.page==='p3'));
+  window.scrollTo(0,0);
+
+  setTimeout(()=>drawChart(p,'line'),120);
+}
+
+function renderAdviceGrid(p){
+  const el=document.getElementById('adviceGrid');
+  const cards=[
+    p.food==='주의'
+      ?{cls:'gold',icon:'🌡️',title:'고온기 식욕저하 주의',body:'기온 상승으로 식욕이 저하될 수 있습니다. 시원한 환경에서 소량씩 자주 제공하세요.'}
+      :{cls:'mint',icon:'🥗',title:'균형 식단 유지',body:'현재 식습관 양호. 계절 식재료 활용 및 규칙적 식사 시간을 유지하세요.'},
+    p.sleep==='주의'||p.sleepHours<6
+      ?{cls:'purple',icon:'🌙',title:'수면장애 계절요인',body:'고온·일조량 변화로 수면 리듬이 흐트러질 수 있습니다. 취침 전 조도·온도를 관리하세요.'}
+      :{cls:'green',icon:'😴',title:'양호한 수면 루틴',body:'현재 수면 패턴 안정적. 기상 시간 일정 유지 및 낮잠 30분 이내 권장합니다.'},
+    p.social==='주의'||p.outing===0
+      ?{cls:'red',icon:'🚨',title:'고립위험 집중관찰',body:'외출·대화 참여가 감소했습니다. 소그룹 활동 참여를 독려하고 매일 대화를 시도하세요.'}
+      :{cls:'green',icon:'🤝',title:'활동 양호 유지',body:'사회적 활동 참여 양호. 현재 패턴을 유지하고 야외 활동 기회를 더 늘려보세요.'}
+  ];
+  el.innerHTML=cards.map(c=>`<div class="advice-card ${c.cls}">
+    <div class="advice-icon">${c.icon}</div>
+    <div class="advice-title">${c.title}</div>
+    <div class="advice-body">${c.body}</div>
+  </div>`).join('');
+}
+
+function renderCareSummary(p){
+  const el=document.getElementById('careSummary');
+  const series=[
+    {label:'🍽 식습관',scores:p.foodScore,color:'var(--orange)'},
+    {label:'😴 수면',scores:p.sleepScore,color:'var(--purple)'},
+    {label:'🤝 사회관계',scores:p.socialScore,color:'var(--main)'}
+  ];
+  el.innerHTML=series.map(s=>{
+    const last=s.scores[s.scores.length-1];
+    const prev=s.scores[s.scores.length-2];
+    const delta=last-prev;
+    const deltaStr=delta>=0?`▲ ${delta}`:` ▼ ${Math.abs(delta)}`;
+    const deltaCls=delta>=0?'up':'dn';
+    /* 미니 스파크라인 SVG */
+    const min=Math.min(...s.scores), max=Math.max(...s.scores);
+    const range=max-min||1;
+    const W=80,H=28;
+    const pts=s.scores.map((v,i)=>{
+      const x=i*(W/(s.scores.length-1));
+      const y=H-((v-min)/range*H);
+      return `${x},${y}`;
+    }).join(' ');
+    return `<div class="spark-card">
+      <div class="spark-label">${s.label}</div>
+      <div class="spark-val" style="color:${s.color}">${last}점</div>
+      <div class="spark-delta ${deltaCls}">${deltaStr}점 (전일비)</div>
+      <svg class="spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>`;
+  }).join('');
+}
+
+function renderMedList(p, isGuardian){
+  const el=document.getElementById('medList');
+  if(!p.meds||p.meds.length===0){
+    el.innerHTML='<div class="dcrd" style="color:var(--sub);font-size:14px">복약 데이터 없음</div>';return;
+  }
+  el.innerHTML=`<div class="dcrd">${p.meds.map((m,i)=>`
+    <div class="med-item">
+      <span class="med-name">${m.name}</span>
+      <span class="med-time">${m.time}</span>
+      <label class="med-toggle${isGuardian?' disabled':''}">
+        <input type="checkbox" ${m.done?'checked':''} onchange="toggleMed(${p.id},${i},this.checked)" ${isGuardian?'disabled':''}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`).join('')}</div>`;
+}
+
+function toggleMed(pid,idx,checked){
+  const p=PATIENTS.find(x=>x.id===pid);
+  if(!p||!p.meds[idx]) return;
+  p.meds[idx].done=checked;
+  showToast(`${p.meds[idx].name} 복약 ${checked?'완료':'미완료'} 처리됨`);
+}
+
+function renderMedReject(p){
+  const el=document.getElementById('medReject');
+  if(p.medReject){el.style.display='block';el.innerHTML=`⚠️ ${p.medReject}`;}
+  else el.style.display='none';
+}
+
+function renderMealCal(p){
+  const el=document.getElementById('mealCal');
+  const days=['일','월','화','수','목','금','토'];
+  const cls={full:'mfull',half:'mhalf',none:'mnone'};
+  const lbl={full:'완식',half:'반식',none:'결식'};
+  const hasAlert=p.mealData&&p.mealData.slice(-3).every(d=>d==='none'||d==='half');
+  el.innerHTML=`<div class="dcrd">
+    <div class="meal-cal-hd">
+      <h4>최근 7일 식사 기록 ${hasAlert?'<span class="badge badge-orange" style="font-size:11px">연속 감소 ⚠️</span>':''}</h4>
+      <button class="btn-outline btn" style="font-size:12px;min-height:32px;padding:4px 10px" onclick="openCal('meal')">📅 6개월</button>
+    </div>
+    <div class="meal-grid">${(p.mealData||[]).map((d,i)=>`
+      <div class="meal-cell ${cls[d]||''}">
+        <span class="meal-day">${days[i]}</span>
+        <span>${lbl[d]||'-'}</span>
+      </div>`).join('')}</div>
+    <div class="meal-legend">
+      <span><span class="dot" style="background:#38a169;border-radius:2px"></span>완식</span>
+      <span><span class="dot" style="background:var(--orange);border-radius:2px"></span>반식</span>
+      <span><span class="dot" style="background:var(--red);border-radius:2px"></span>결식</span>
+    </div>
+  </div>`;
+}
+
+function renderSleepInfo(p){
+  const el=document.getElementById('sleepInfo');
+  const alert=p.sleepHours<=4;
+  el.innerHTML=`<div class="dcrd">
+    <div class="sleep-hd">
+      <h4>수면 현황</h4>
+      <button class="btn-outline btn" style="font-size:12px;min-height:32px;padding:4px 10px" onclick="openCal('sleep')">📅 6개월</button>
+    </div>
+    <div class="sleep-row">
+      <div class="sleep-item"><div class="sleep-item-lbl">취침 시각</div><div class="sleep-item-val">${p.sleepBed||'-'}</div></div>
+      <div class="sleep-item"><div class="sleep-item-lbl">기상 시각</div><div class="sleep-item-val">${p.sleepWake||'-'}</div></div>
+      <div class="sleep-item ${alert?'alert-bg':''}"><div class="sleep-item-lbl">총 수면</div><div class="sleep-item-val" style="${alert?'color:var(--red)':''}">${p.sleepHours||0}시간 ${alert?'⚠️':''}</div></div>
+      <div class="sleep-item"><div class="sleep-item-lbl">야간 각성</div><div class="sleep-item-val">${p.nightWake||0}회</div></div>
+    </div>
+    ${alert?`<div class="alert-box">⚠️ 총 수면 ${p.sleepHours}시간 — 수면 부족 위험 수준입니다</div>`:''}
+    ${p.sleepAlert?`<div class="alert-box" style="margin-top:6px">🏥 수면 전문의 상담 권고</div>`:''}
+  </div>`;
+}
+
+function renderSocialInfo(p){
+  const el=document.getElementById('socialInfo');
+  el.innerHTML=`<div class="dcrd">
+    <div class="social-row"><span>외출 횟수 (주)</span><span class="social-val">${p.outing||0}회 ${p.outing===0?'<span class="badge badge-red">외출 없음</span>':''}</span></div>
+    <div class="social-row"><span>소그룹 활동</span><span class="social-val">${p.groupCheck?'✅ 참여':'❌ 미참여'}</span></div>
+    <div class="social-row"><span>대화 참여도</span><span class="social-val" style="color:${p.talkScore<50?'var(--red)':'var(--main)'}">${p.talkScore||0}점</span></div>
+    ${p.talkDrop||p.outing===0?`<div class="warn-box">⚠️ 사회적 고립 위험 — 집중 관찰 필요</div>`:''}
+  </div>`;
+}
+
+function renderDevGrid(p){
+  const el=document.getElementById('devGrid');
+  const devs=p.devices||[];
+  const ok=devs.filter(d=>d.st==='ok').length;
+  const total=devs.length||1;
+  const pct=Math.round(ok/total*100);
+  /* 도넛 SVG */
+  const r=38, circ=2*Math.PI*r;
+  const dash=circ*(pct/100), gap=circ-dash;
+  el.innerHTML=`
+    <div class="donut-wrap">
+      <svg class="donut-svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--border)" stroke-width="10"/>
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--main)" stroke-width="10"
+          stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${circ*0.25}"
+          style="transition:stroke-dasharray .6s ease"/>
+        <text x="50" y="50" text-anchor="middle" dominant-baseline="middle"
+          font-size="18" font-weight="900" fill="var(--text)">${pct}%</text>
+      </svg>
+      <div class="donut-val">정상 가동률</div>
+    </div>
+    <div class="dev-cards">${devs.map(d=>`
+      <div class="dev-card">
+        <div class="dev-card-name">${d.icon} ${d.name}</div>
+        <div class="dev-card-stat dev-${d.st}">${d.stat}</div>
+      </div>`).join('')}</div>`;
+}
+
+/* ── SVG CHART ────────────────────────────────────── */
+function setChartMode(mode){
+  CHART_MODE=mode;
+  document.getElementById('btnLine').classList.toggle('active',mode==='line');
+  document.getElementById('btnBar').classList.toggle('active',mode==='bar');
+  if(CUR_PATIENT) drawChart(CUR_PATIENT,mode);
+}
+
+function drawChart(p, mode){
+  const svg=document.getElementById('trendSvg');
+  if(!svg||!p||!p.foodScore) return;
+  const W=600,H=180,PAD={t:20,r:20,b:36,l:36};
+  const cW=W-PAD.l-PAD.r,cH=H-PAD.t-PAD.b;
+  const labels=['6/18','6/19','6/20','6/21','6/22','6/23','6/24'];
+  const series=[
+    {data:p.foodScore,color:'#D4772A'},
+    {data:p.sleepScore,color:'#6B5CA5'},
+    {data:p.socialScore,color:'#3A7D6B'}
+  ];
+  const n=7,allV=series.flatMap(s=>s.data);
+  const minV=Math.max(0,Math.min(...allV)-10),maxV=Math.min(100,Math.max(...allV)+10);
+  const rng=maxV-minV||1;
+  const xP=i=>PAD.l+i*(cW/(n-1));
+  const yP=v=>PAD.t+cH-(((v-minV)/rng)*cH);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('width','100%');
+  svg.setAttribute('height',H);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  let inner='';
+  for(let g=0;g<=4;g++){
+    const yg=PAD.t+(cH/4)*g,val=Math.round(maxV-((maxV-minV)/4)*g);
+    inner+=`<line x1="${PAD.l}" y1="${yg}" x2="${W-PAD.r}" y2="${yg}" stroke="var(--border)" stroke-width="1"/>
+    <text x="${PAD.l-4}" y="${yg+4}" text-anchor="end" font-size="10" fill="var(--sub)">${val}</text>`;
+  }
+  if(mode==='line'){
+    series.forEach(s=>{
+      const pts=s.data.map((v,i)=>`${xP(i)},${yP(v)}`).join(' ');
+      inner+=`<polygon points="${xP(0)},${PAD.t+cH} ${pts} ${xP(n-1)},${PAD.t+cH}" fill="${s.color}" fill-opacity="0.1"/>
+        <polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      s.data.forEach((v,i)=>{inner+=`<circle cx="${xP(i)}" cy="${yP(v)}" r="5" fill="${s.color}" stroke="var(--card)" stroke-width="2"/>`;});
+    });
+  } else {
+    const bW=Math.max(6,Math.floor(cW/(n*4)));
+    series.forEach((s,si)=>{
+      s.data.forEach((v,i)=>{
+        const bx=PAD.l+i*(cW/(n-1))-(bW*1.5)+(si*bW)+(si*2);
+        const bh=Math.max(2,((v-minV)/rng)*cH),by=PAD.t+cH-bh;
+        inner+=`<rect x="${bx}" y="${by}" width="${bW}" height="${bh}" fill="${s.color}" rx="3" opacity="0.85"/>`;
+        if(bh>20) inner+=`<text x="${bx+bW/2}" y="${by+bh-5}" text-anchor="middle" font-size="9" fill="white" font-weight="700">${v}</text>`;
+      });
+    });
+  }
+  labels.forEach((lbl,i)=>{inner+=`<text x="${xP(i)}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--sub)">${lbl}</text>`;});
+  svg.innerHTML=inner;
+}
+
+/* ── TIMELINE ─────────────────────────────────────── */
+const TL_DATES=['6/18','6/19','6/20','6/21','6/22','6/23','6/24'];
+/* cat → 색상 매핑 */
+const TL_CAT_COLOR={
+  '식사':'var(--orange)','복약':'var(--gold)','사회':'var(--main)',
+  '수면':'var(--purple)','주의':'var(--red)','특이사항':'var(--red)'
+};
+/* 각 날짜의 이벤트 데이터 (author 필드 추가) */
+const TL_DATA=[
+  [{t:'07:00',cat:'식사',txt:'아침 완식',author:'중간관리자'},{t:'09:00',cat:'복약',txt:'혈압약 복용 완료',author:'중간관리자'},{t:'14:00',cat:'사회',txt:'소그룹 활동 참여',author:'중간관리자'},{t:'21:00',cat:'수면',txt:'취침',author:'중간관리자'}],
+  [{t:'07:00',cat:'식사',txt:'아침 반식',author:'중간관리자'},{t:'10:00',cat:'주의',txt:'복약 거부',author:'중간관리자'},{t:'20:00',cat:'수면',txt:'일찍 취침',author:'중간관리자'}],
+  [{t:'08:00',cat:'복약',txt:'전체 복약 완료',author:'중간관리자'},{t:'12:00',cat:'식사',txt:'점심 결식',author:'중간관리자'},{t:'22:00',cat:'수면',txt:'취침',author:'중간관리자'}],
+  [{t:'07:30',cat:'식사',txt:'아침 반식',author:'중간관리자'},{t:'15:00',cat:'사회',txt:'외출 산책',author:'중간관리자'},{t:'21:00',cat:'수면',txt:'취침',author:'중간관리자'}],
+  [{t:'07:00',cat:'식사',txt:'아침 결식',author:'중간관리자'},{t:'09:00',cat:'주의',txt:'복약 거부',author:'중간관리자'},{t:'14:00',cat:'사회',txt:'대화 거부',author:'중간관리자'}],
+  [{t:'08:00',cat:'복약',txt:'복약 완료',author:'중간관리자'},{t:'12:00',cat:'식사',txt:'점심 결식',author:'중간관리자'},{t:'22:00',cat:'수면',txt:'야간 각성 4회',author:'중간관리자'}],
+  [{t:'06:30',cat:'수면',txt:'기상확인 — 수면 4.5h, 야간 각성 2회',author:'중간관리자'},{t:'07:30',cat:'식사',txt:'아침 식사 거부 — 미음으로 대체 투여',author:'중간관리자'},{t:'08:15',cat:'주의',txt:'혈압 측정 142/88 — 이상 수치 기록',author:'중간관리자'},{t:'10:00',cat:'복약',txt:'복약 거부 — 주스 혼합 투약 성공',author:'중간관리자'},{t:'12:00',cat:'식사',txt:'점심 거부 — 영양사 상담 예약',author:'중간관리자'},{t:'14:30',cat:'사회',txt:'소그룹 활동 참가 거침',author:'중간관리자'},{t:'18:00',cat:'식사',txt:'저녁 반식 — 주시 필요',author:'중간관리자'}]
+];
+let TL_ACTIVE=6;
+
+function renderTimeline(p){
+  const tabs=document.getElementById('tlTabs');
+  if(!tabs) return;
+  tabs.innerHTML=TL_DATES.map((d,i)=>`
+    <button class="tl-tab${i===TL_ACTIVE?' active':''}" onclick="setTlTab(${i})">${d}</button>`).join('');
+  renderTlItems();
+}
+
+function setTlTab(i){
+  TL_ACTIVE=i;
+  document.querySelectorAll('.tl-tab').forEach((t,idx)=>t.classList.toggle('active',idx===i));
+  renderTlItems();
+}
+
+function drawTlChart(p, items){
+  const svg=document.getElementById('tlChartSvg');
+  if(!svg||!p||!p.foodScore) return;
+
+  const W=620, H=110;
+  const PAD={t:22, r:16, b:28, l:28};
+  const cW=W-PAD.l-PAD.r, cH=H-PAD.t-PAD.b;
+
+  /* x축: 6시~20시 */
+  const X_START=6, X_END=20;
+  const xP=h=>PAD.l+((h-X_START)/(X_END-X_START))*cW;
+
+  /* y축: 해당 날짜 3개 지표 점수 */
+  const fs=p.foodScore[TL_ACTIVE]??60;
+  const ss=p.sleepScore[TL_ACTIVE]??60;
+  const so=p.socialScore[TL_ACTIVE]??60;
+
+  /* 3개 시리즈를 시간대별 가상 곡선으로 표현 (8포인트, 6~20시) */
+  /* 점수가 낮을수록 그래프 하단 — 하루 흐름을 부드럽게 표현 */
+  function makePts(score, timeOffsets){
+    /* timeOffsets: [{h, ratio}] ratio=0~1, 최종 점수 방향으로 수렴 */
+    return timeOffsets.map(({h,r})=>{
+      const v=40+score*r*0.6;
+      return {x:xP(h), y:PAD.t+cH-((v-30)/80)*cH};
+    });
+  }
+  const foodPts=makePts(fs,[{h:6,r:.9},{h:7.5,r:.85},{h:9,r:.8},{h:11,r:.85},{h:13,r:.7},{h:15,r:.75},{h:17,r:.8},{h:20,r:.85}]);
+  const sleepPts=makePts(ss,[{h:6,r:.6},{h:7,r:.8},{h:9,r:.9},{h:11,r:.95},{h:13,r:.92},{h:15,r:.9},{h:17,r:.85},{h:20,r:.75}]);
+  const socPts=makePts(so,[{h:6,r:.7},{h:8,r:.8},{h:10,r:.85},{h:12,r:.9},{h:14,r:.95},{h:16,r:.9},{h:18,r:.85},{h:20,r:.8}]);
+
+  function ptsToStr(pts){return pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');}
+  function smoothPath(pts){
+    if(pts.length<2) return '';
+    let d=`M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+    for(let i=1;i<pts.length;i++){
+      const p0=pts[i-1],p1=pts[i];
+      const cx=(p0.x+p1.x)/2;
+      d+=` C${cx.toFixed(1)},${p0.y.toFixed(1)} ${cx.toFixed(1)},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+    }
+    return d;
+  }
+
+  /* 이벤트 마커: items의 시간을 x좌표로 변환 */
+  const markerColors={'식사':'#D4772A','복약':'#C8922A','사회':'#3A7D6B','수면':'#6B5CA5','주의':'#C94040','특이사항':'#C94040'};
+  const markerY={'식사':foodPts,'수면':sleepPts,'사회':socPts,'복약':null,'주의':null,'특이사항':null};
+
+  function timeToH(t){const[h,m]=t.split(':').map(Number);return h+m/60;}
+
+  let inner='';
+  /* 배경 가이드라인 */
+  [6,8,10,12,14,16,18,20].forEach(h=>{
+    const x=xP(h);
+    inner+=`<line x1="${x}" y1="${PAD.t}" x2="${x}" y2="${PAD.t+cH}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="var(--sub)">${h}시</text>`;
+  });
+  inner+=`<line x1="${PAD.l}" y1="${PAD.t+cH}" x2="${W-PAD.r}" y2="${PAD.t+cH}" stroke="var(--border)" stroke-width="1"/>`;
+
+  /* 영역 채우기 */
+  const aFoodPts=`${PAD.l},${PAD.t+cH} ${ptsToStr(foodPts)} ${W-PAD.r},${PAD.t+cH}`;
+  const aSleepPts=`${PAD.l},${PAD.t+cH} ${ptsToStr(sleepPts)} ${W-PAD.r},${PAD.t+cH}`;
+  const aSocPts=`${PAD.l},${PAD.t+cH} ${ptsToStr(socPts)} ${W-PAD.r},${PAD.t+cH}`;
+  inner+=`<polygon points="${aFoodPts}" fill="#D4772A" fill-opacity="0.08"/>`;
+  inner+=`<polygon points="${aSleepPts}" fill="#6B5CA5" fill-opacity="0.08"/>`;
+  inner+=`<polygon points="${aSocPts}" fill="#3A7D6B" fill-opacity="0.08"/>`;
+
+  /* 꺾은선 (부드러운 곡선) */
+  inner+=`<path d="${smoothPath(foodPts)}" fill="none" stroke="#D4772A" stroke-width="2" stroke-linecap="round"/>`;
+  inner+=`<path d="${smoothPath(sleepPts)}" fill="none" stroke="#6B5CA5" stroke-width="2" stroke-linecap="round"/>`;
+  inner+=`<path d="${smoothPath(socPts)}" fill="none" stroke="#3A7D6B" stroke-width="2" stroke-linecap="round"/>`;
+
+  /* 이벤트 마커 삼각형 ▲ */
+  items.forEach(it=>{
+    const h=timeToH(it.t);
+    if(h<X_START||h>X_END) return;
+    const x=xP(h);
+    const col=markerColors[it.cat]||'#888';
+    /* 마커 세로선 */
+    inner+=`<line x1="${x}" y1="${PAD.t}" x2="${x}" y2="${PAD.t+cH}" stroke="${col}" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/>`;
+    /* 삼각형 마커 상단 */
+    const tx=x, ty=PAD.t-10;
+    inner+=`<polygon points="${tx},${ty+10} ${tx-6},${ty} ${tx+6},${ty}" fill="${col}" opacity="0.9"/>`;
+    /* 시각 라벨 */
+    inner+=`<text x="${x}" y="${PAD.t-13}" text-anchor="middle" font-size="8" fill="${col}" font-weight="700">${it.t}</text>`;
+  });
+
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('height',H);
+  svg.innerHTML=inner;
+}
+
+function renderTlItems(){
+  const el=document.getElementById('tlItems');
+  if(!el) return;
+  const p=CUR_PATIENT;
+
+  /* 이벤트 목록 병합 (기본 + 중간관리자 특이사항) */
+  let items=[...(TL_DATA[TL_ACTIVE]||[])];
+  if(p&&PATIENT_TL_MEMOS[p.id]){
+    items=[...items,...PATIENT_TL_MEMOS[p.id].filter(m=>m.dateIdx===TL_ACTIVE)];
+    items.sort((a,b)=>a.t.localeCompare(b.t));
+  }
+
+  /* 그래프 렌더 */
+  drawTlChart(p, items);
+
+  el.innerHTML='';
+  if(items.length===0){
+    const e=document.createElement('div');
+    e.style.cssText='color:var(--sub);font-size:13px;padding:8px 0';
+    e.textContent='이날 기록 없음';
+    el.appendChild(e);return;
+  }
+  items.forEach(it=>{
+    const col=TL_CAT_COLOR[it.cat]||'#888';
+    const d=document.createElement('div');
+    d.className='tl-item';
+    const isMemo=it.cat==='특이사항';
+    d.innerHTML=`<span class="tl-time">${it.t}</span>
+      <span class="tl-dot" style="background:${col}"></span>
+      <span class="tl-txt">
+        <strong>${it.cat}</strong> — ${it.txt}${isMemo?'<span class="tl-memo-badge">NEW</span>':''}
+        <br><span class="tl-author">👤 ${it.author||'중간관리자'}</span>
+      </span>`;
+    el.appendChild(d);
+  });
+}
+
+function toggleTimeline(){
+  const body=document.getElementById('tlBody');
+  const arrow=document.getElementById('tlArrow');
+  const open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  arrow.textContent=open?'▾':'▴';
+}
+
+/* ── DETAIL MEMO ──────────────────────────────────── */
+function saveDetailMemo(){
+  const ta=document.getElementById('detailMemoInput');
+  const v=ta.value.trim();
+  if(!v){showToast('⚠️ 메모 내용을 입력해주세요');return;}
+  if(!CUR_PATIENT){showToast('어르신을 선택해주세요');return;}
+  if(ROLE==='guardian'){showToast('⛔ 보호자는 특이사항을 작성할 수 없습니다');return;}
+
+  const now=new Date();
+  const dateStr=`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const timeStr=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const nameMap={admin:'김미래 팀장',mid:'이서연'};
+  const author=nameMap[ROLE]||ROLE;
+
+  if(!DETAIL_MEMOS[CUR_PATIENT.id]) DETAIL_MEMOS[CUR_PATIENT.id]=[];
+  DETAIL_MEMOS[CUR_PATIENT.id].unshift({date:dateStr,author,text:v,role:ROLE});
+
+  if(ROLE==='admin'){
+    /* 최종관리자: 공지에만 등록, 타임라인 미기재 */
+    NOTICES.unshift({
+      id:Date.now(),type:'notice',pin:false,
+      title:`[특이사항] ${CUR_PATIENT.name} — ${v.slice(0,20)}${v.length>20?'…':''}`,
+      body:`어르신: ${CUR_PATIENT.name} (${CUR_PATIENT.room}호)\n작성자: ${author} · ${dateStr}\n\n${v}`,
+      author,date:`2025-06-${now.getDate()}`,targets:'전체',read:false
+    });
+    updateBellBadge();
+    renderNoticeBanner();
+    ringBell();
+    document.getElementById('antTitle').textContent=`📋 특이사항 — ${CUR_PATIENT.name}`;
+    document.getElementById('antBody').textContent=v.slice(0,40);
+    const at=document.getElementById('autoNoticeToast');
+    at.classList.remove('show');void at.offsetWidth;at.classList.add('show');
+    clearTimeout(AUTO_NOTICE_TIMER);
+    AUTO_NOTICE_TIMER=setTimeout(()=>at.classList.remove('show'),4500);
+    showToast('✅ 공지 등록 완료 (일일 특이사항 미기재)',3500);
+  } else {
+    /* 중간관리자: 타임라인에만 기재, 공지 미등록 */
+    if(!PATIENT_TL_MEMOS[CUR_PATIENT.id]) PATIENT_TL_MEMOS[CUR_PATIENT.id]=[];
+    PATIENT_TL_MEMOS[CUR_PATIENT.id].push({dateIdx:TL_ACTIVE,t:timeStr,cat:'특이사항',txt:v,author});
+    showToast('✅ 일일 특이사항 저장 완료 (공지 미등록)',3000);
+  }
+
+  ta.value='';
+  renderDetailMemoHistory(CUR_PATIENT);
+  if(document.getElementById('tlBody').style.display==='block') renderTlItems();
+}
+
+function renderDetailMemoHistory(p){
+  const el=document.getElementById('detailMemoHistory');
+  if(!el) return;
+  const memos=[...(DETAIL_MEMOS[p.id]||[]),...(p.memos||[]).map(t=>({date:'기존',author:'이서연',text:t,role:'mid'}))];
+  el.innerHTML=memos.length===0
+    ?'<div style="color:var(--sub);font-size:13px">저장된 메모가 없습니다</div>'
+    :memos.map(m=>{
+      const roleTag=m.role==='admin'
+        ?'<span style="display:inline-block;background:#E8F5F1;color:var(--main);border-radius:20px;font-size:10px;padding:1px 6px;margin-left:4px">📢 공지등록</span>'
+        :'<span style="display:inline-block;background:rgba(200,146,42,.12);color:var(--gold);border-radius:20px;font-size:10px;padding:1px 6px;margin-left:4px">📋 일일특이사항</span>';
+      return `<div class="memo-item"><div class="memo-item-date">${m.date} · ${m.author}${roleTag}</div>${m.text}</div>`;
+    }).join('');
+}
+
+function changeAvatar(input){
+  if(!input.files||!input.files[0]) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const av=document.getElementById('avatarEl');
+    av.textContent='';
+    av.style.backgroundImage=`url(${e.target.result})`;
+    av.style.backgroundSize='cover';
+    av.style.backgroundPosition='center';
+    showToast('📷 프로필 사진 변경됨');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function downloadGuardianPdf(){
+  if(!CUR_PATIENT){showToast('어르신을 선택해주세요');return;}
+  const p=CUR_PATIENT;
+  const txt=`ARND 케어링크 — 보호자 케어 리포트\n\n어르신: ${p.name} (${p.age}세, ${p.grade}등급)\n생성일: 2025-06-24\n\n식습관: ${p.food}\n수면: ${p.sleep}\n사회관계: ${p.social}\n종합 위험도: ${p.score}점\n\n담당: ${p.caregiver}`;
+  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`${p.name}_케어리포트.txt`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('📄 리포트 다운로드 완료');
+}
+
+/* ── CALENDAR MODAL ───────────────────────────────── */
+function openCal(type){
+  if(!CUR_PATIENT) return;
+  const modalId=type==='meal'?'mealCalModal':'sleepCalModal';
+  const nameId=type==='meal'?'mealCalPatientName':'sleepCalPatientName';
+  document.getElementById(nameId).textContent=CUR_PATIENT.name;
+  CAL_MONTH[type]=new Date(2025,5,1);
+  buildMonthTabs(type);
+  renderCalGrid(type);
+  document.getElementById(modalId).classList.add('show');
+}
+
+function buildMonthTabs(type){
+  const tabsId=type==='meal'?'mealMonthTabs':'sleepMonthTabs';
+  const el=document.getElementById(tabsId);
+  const months=['1월','2월','3월','4월','5월','6월'];
+  el.innerHTML=months.map((m,i)=>`
+    <button class="cal-m-tab${i===5?' active':''}" onclick="setCalMonth('${type}',${i})">${m}</button>`).join('');
+}
+
+function setCalMonth(type,monthIdx){
+  CAL_MONTH[type]=new Date(2025,monthIdx,1);
+  const tabsId=type==='meal'?'mealMonthTabs':'sleepMonthTabs';
+  document.querySelectorAll(`#${tabsId} .cal-m-tab`).forEach((t,i)=>t.classList.toggle('active',i===monthIdx));
+  renderCalGrid(type);
+}
+
+function calNav(type,dir){
+  const cur=CAL_MONTH[type];
+  const next=new Date(cur.getFullYear(),cur.getMonth()+dir,1);
+  /* 미래 월 상한: 2025-06 */
+  if(next>new Date(2025,5,1)) return;
+  CAL_MONTH[type]=next;
+  renderCalGrid(type);
+}
+
+function renderCalGrid(type){
+  const d=CAL_MONTH[type];
+  const lblId=type==='meal'?'mealCalLbl':'sleepCalLbl';
+  const gridId=type==='meal'?'mealCalGrid':'sleepCalGrid';
+  const lbl=document.getElementById(lblId);
+  const grid=document.getElementById(gridId);
+  if(!lbl||!grid) return;
+
+  const mNames=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  lbl.textContent=`2025년 ${mNames[d.getMonth()]}`;
+
+  const firstDay=new Date(d.getFullYear(),d.getMonth(),1).getDay();
+  const daysInMonth=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  const today=new Date(2025,5,24);/* 기준일 고정 */
+
+  let html='';
+  /* 빈 칸 */
+  for(let i=0;i<firstDay;i++) html+='<div class="cal-cell"></div>';
+  /* 날짜 */
+  for(let day=1;day<=daysInMonth;day++){
+    const isToday=d.getMonth()===today.getMonth()&&day===today.getDate();
+    const dotColor=type==='meal'
+      ? (day%3===0?'var(--red)':day%2===0?'var(--orange)':'#38a169')
+      : (day%4===0?'var(--red)':day%3===0?'var(--orange)':'var(--main)');
+    html+=`<div class="cal-cell${isToday?' today':''}">
+      <span class="cal-day">${day}</span>
+      <span class="cal-dot" style="background:${dotColor}"></span>
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+
+function closeCal(id){
+  document.getElementById(id).classList.remove('show');
+}
+
+function onCalOverlayClick(e,id){
+  if(e.target===document.getElementById(id)) closeCal(id);
+}
+
+/* ── MODAL ────────────────────────────────────────── */
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+}
+function onModalOverlayClick(e){
+  if(e.target===document.getElementById('modal')) closeModal();
+}
+
+/* ═══════════════════════════════════════════════════════
+   STEP 4 — NOTICE / REPORT / INIT
+   의존: step2의 NOTICES, ROLE, showToast, navigate, updateBellBadge, renderNoticeBanner
+═══════════════════════════════════════════════════════ */
+
+/* ── NOTICE (p6) ──────────────────────────────────── */
+const TYPE_TAG={
+  urgent:'<span class="notice-type-tag tag-urgent">🚨 긴급</span>',
+  notice:'<span class="notice-type-tag tag-notice">📢 공지</span>',
+  guide:'<span class="notice-type-tag tag-guide">📋 지침</span>',
+  event:'<span class="notice-type-tag tag-event">🎉 행사</span>'
+};
+
+function showNoticeList(){
+  document.getElementById('noticeListView').style.display='block';
+  document.getElementById('noticeDetailView').style.display='none';
+  document.getElementById('noticeWriteView').style.display='none';
+  renderNoticeList();
+}
+
+function showNoticeWrite(){
+  if(window.innerWidth<=768){showToast('✏️ 공지 작성은 PC에서 이용해주세요');return;}
+  if(ROLE==='guardian'){showToast('⛔ 보호자는 공지를 작성할 수 없습니다');return;}
+  document.getElementById('noticeListView').style.display='none';
+  document.getElementById('noticeDetailView').style.display='none';
+  document.getElementById('noticeWriteView').style.display='block';
+  /* 폼 초기화 */
+  document.getElementById('nf-title').value='';
+  document.getElementById('nf-body').value='';
+  document.getElementById('nf-pin').checked=false;
+  document.getElementById('nf-type').value='notice';
+  document.querySelectorAll('.nw-chip').forEach((c,i)=>c.classList.toggle('selected',i===0));
+}
+
+function filterNotice(type){
+  NOTICE_FILTER=type;
+  document.querySelectorAll('.ntab').forEach(t=>{
+    const tType=t.getAttribute('onclick').match(/'([^']+)'/)?.[1];
+    t.classList.toggle('active',tType===type);
+  });
+  renderNoticeList();
+}
+
+function renderNoticeList(){
+  const list=document.getElementById('noticeList');
+  const count=document.getElementById('noticeCount');
+  if(!list) return;
+
+  let filtered=NOTICE_FILTER==='all'
+    ? [...NOTICES]
+    : NOTICES.filter(n=>n.type===NOTICE_FILTER);
+  /* pinned 먼저 정렬 */
+  filtered.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+
+  if(count) count.textContent=`${filtered.length}건`;
+
+  if(filtered.length===0){
+    list.innerHTML='<div style="color:var(--sub);font-size:14px;padding:16px 0">공지가 없습니다</div>';
+    return;
+  }
+  list.innerHTML=filtered.map(n=>`
+    <div class="notice-item${n.pin?' pinned':''}" onclick="openNoticeDetail(${n.id})">
+      ${!n.read?'<span class="unread-dot"></span>':'<span style="width:8px;flex-shrink:0"></span>'}
+      <div class="notice-item-body">
+        ${TYPE_TAG[n.type]||''}${n.pin?' 📌':''}
+        <div class="notice-title">${n.title}</div>
+        <div class="notice-meta">${n.author} · ${n.date} · ${n.targets}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openNoticeDetail(id){
+  const n=NOTICES.find(x=>x.id===id);
+  if(!n) return;
+  CURRENT_NOTICE_ID=id;
+  /* mark read */
+  n.read=true;
+  updateBellBadge();
+  renderNoticeBanner();
+
+  document.getElementById('noticeListView').style.display='none';
+  document.getElementById('noticeWriteView').style.display='none';
+  document.getElementById('noticeDetailView').style.display='block';
+
+  document.getElementById('nd-tag').innerHTML=TYPE_TAG[n.type]||'';
+  document.getElementById('nd-title').innerHTML=`<div style="font-size:20px;font-weight:900;margin:8px 0">${n.title}</div>`;
+  document.getElementById('nd-meta').innerHTML=
+    `작성자: <strong>${n.author}</strong> &nbsp;·&nbsp; ${n.date} &nbsp;·&nbsp; 수신: ${n.targets}`;
+  document.getElementById('nd-body').textContent=n.body;
+
+  /* 삭제 버튼: admin/mid + 데스크탑만 */
+  const delBtn=document.getElementById('nd-delete-btn');
+  delBtn.style.display=(ROLE!=='guardian'&&window.innerWidth>768)?'inline-block':'none';
+}
+
+function deleteNotice(){
+  if(!CURRENT_NOTICE_ID) return;
+  if(!confirm('이 공지를 삭제하시겠습니까?')) return;
+  const idx=NOTICES.findIndex(n=>n.id===CURRENT_NOTICE_ID);
+  if(idx!==-1) NOTICES.splice(idx,1);
+  CURRENT_NOTICE_ID=null;
+  updateBellBadge();
+  renderNoticeBanner();
+  showNoticeList();
+  showToast('🗑 공지가 삭제되었습니다');
+}
+
+function toggleTarget(el){
+  el.classList.toggle('selected');
+  /* "전체" 선택 시 나머지 해제 */
+  if(el.dataset.target==='전체'&&el.classList.contains('selected')){
+    document.querySelectorAll('.nw-chip').forEach(c=>{
+      if(c!==el) c.classList.remove('selected');
+    });
+  } else if(el.dataset.target!=='전체'){
+    const all=document.querySelector('.nw-chip[data-target="전체"]');
+    if(all) all.classList.remove('selected');
+  }
+  /* 아무것도 선택 안 됐으면 전체 기본 선택 */
+  const anySelected=document.querySelectorAll('.nw-chip.selected').length>0;
+  if(!anySelected){
+    const all=document.querySelector('.nw-chip[data-target="전체"]');
+    if(all) all.classList.add('selected');
+  }
+}
+
+function submitNotice(){
+  const title=document.getElementById('nf-title').value.trim();
+  const body=document.getElementById('nf-body').value.trim();
+  if(!title||!body){showToast('⚠️ 제목과 내용을 모두 입력해주세요');return;}
+  const type=document.getElementById('nf-type').value;
+  const pin=document.getElementById('nf-pin').checked;
+  const targets=[...document.querySelectorAll('.nw-chip.selected')]
+    .map(c=>c.dataset.target).join(', ')||'전체';
+  const nameMap={admin:'김미래 팀장',mid:'이서연 생활지원사'};
+  const now=new Date();
+  NOTICES.unshift({
+    id:Date.now(),type,pin,title,body,
+    author:nameMap[ROLE]||ROLE,
+    date:`2025-06-${now.getDate()}`,
+    targets,read:false
+  });
+  updateBellBadge();
+  renderNoticeBanner();
+  ringBell();
+  showToast('✅ 공지가 게시되었습니다');
+  showNoticeList();
+}
+
+/* ── REPORT (p4) ──────────────────────────────────── */
+function renderReport(){
+  renderKpi();
+  renderStatGrid();
+  renderAchieveGrid();
+  renderReportList();
+}
+
+function renderKpi(){
+  const el=document.getElementById('kpiGrid');
+  if(!el) return;
+  const kpis=[
+    {label:'케어 완료율',val:'89.6%',cls:'',color:'var(--main)'},
+    {label:'케어 완료 어르신',val:'43명',cls:'green',color:'#38a169'},
+    {label:'즉시 확인 필요',val:'2명',cls:'red',color:'var(--red)'},
+    {label:'이번 주 낙상 사고',val:'0건',cls:'gold',color:'var(--gold)'}
+  ];
+  el.innerHTML=kpis.map(k=>`
+    <div class="kpi-card ${k.cls}" onclick="showToast('${k.label}: ${k.val}')">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val" style="color:${k.color}">${k.val}</div>
+    </div>`).join('');
+}
+
+function renderStatGrid(){
+  const el=document.getElementById('statGrid');
+  if(!el) return;
+  const stats=[
+    {name:'🍽 식습관 관리',pct:71.4,color:'var(--orange)'},
+    {name:'😴 수면 관리',pct:79.2,color:'var(--purple)'},
+    {name:'🤝 사회관계 활동',pct:91.7,color:'#38a169'},
+    {name:'💊 복약 이행률',pct:84.3,color:'var(--main)'},
+    {name:'🖥 기기 정상 가동률',pct:93.8,color:'var(--gold)'},
+    {name:'🤖 AI 이상징후 발견율',pct:34,color:'var(--main)',prefix:'+'}
+  ];
+  el.innerHTML=stats.map(s=>`
+    <div class="stat-card" onclick="showToast('${s.name}: ${s.prefix||''}${s.pct}%')">
+      <div class="stat-name">${s.name}</div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${Math.min(s.pct,100)}%;background:${s.color}"></div></div>
+      <div class="stat-pct" style="color:${s.color}">${s.prefix||''}${s.pct}%</div>
+    </div>`).join('');
+}
+
+function renderAchieveGrid(){
+  const el=document.getElementById('achieveGrid');
+  if(!el) return;
+  const items=[
+    {name:'📋 월간 케어 보고서 자동화',desc:'보고 시간 평균 2.3시간 → 18분으로 단축',color:'var(--main)'},
+    {name:'🛡 낙상 사고 0건 달성',desc:'AI 이상징후 조기 발견 체계 구축 효과',color:'#38a169'},
+    {name:'📈 인수인계 정확도 향상',desc:'구두 전달 → 시스템 메모로 전환, 오류 91% 감소',color:'var(--purple)'}
+  ];
+  el.innerHTML=items.map(i=>`
+    <div class="stat-card">
+      <div class="stat-name" style="color:${i.color}">${i.name}</div>
+      <div style="font-size:13px;color:var(--sub);margin-top:6px">${i.desc}</div>
+    </div>`).join('');
+}
+
+function renderReportList(){
+  const el=document.getElementById('reportList');
+  if(!el) return;
+  const reports=[
+    {icon:'📊',title:'2025년 6월 4주차 주간 보고서',meta:'2025-06-24 · 김미래 팀장',pdf:true},
+    {icon:'📅',title:'2025년 6월 월간 케어 현황 보고서',meta:'2025-06-20 · 김미래 팀장',pdf:true},
+    {icon:'📋',title:'복약 이행률 분석 보고서 (6월)',meta:'2025-06-15 · 이서연 생활지원사',pdf:false},
+    {icon:'🏥',title:'이상징후 발생 현황 및 조치 내역',meta:'2025-06-10 · 김미래 팀장',pdf:false}
+  ];
+  el.innerHTML=reports.map((r,i)=>`
+    <div class="rlist-item${r.pdf?' pdf':''}" onclick="openReportModal(${i})">
+      <span class="rlist-icon">${r.icon}</span>
+      <div class="rlist-info">
+        <div class="rlist-title">${r.title}</div>
+        <div class="rlist-meta">${r.meta}</div>
+      </div>
+      ${r.pdf?`<button class="pdf-btn" onclick="event.stopPropagation();exportPdf('${r.title}')">📥</button>`:''}
+    </div>`).join('');
+}
+
+function openReportModal(i){
+  const reports=[
+    {title:'6월 4주차 주간 보고서',body:'케어 완료율: 89.6%\n완료 어르신: 43명\n즉시 확인 필요: 2명\n낙상 사고: 0건\n\n식습관 주의: 12명\n수면 주의: 8명\n사회관계 주의: 6명'},
+    {title:'6월 월간 케어 현황',body:'총 케어 건수: 1,440건\n평균 완료율: 87.3%\n이상징후 발견: 34건\nAI 자동 감지: 29건 (+34%)\n\n낙상 사고: 0건 (목표 달성)\n복약 이행률: 84.3%'},
+    {title:'복약 이행률 분석 (6월)',body:'전체 복약 이행률: 84.3%\n거부 건수: 23건\n주요 거부 약품: 수면제(8건), 혈압약(7건)\n\n조치: 복약 거부 어르신 보호자 개별 연락 완료'},
+    {title:'이상징후 발생 현황',body:'총 발생: 34건\n즉각 조치: 31건\n추가 관찰: 3건\n\n유형별: 수면장애 12건, 식욕저하 11건, 사회적 고립 7건, 낙상위험 4건'}
+  ];
+  const r=reports[i];
+  if(!r) return;
+  document.getElementById('modalTitle').textContent=r.title;
+  document.getElementById('modalBody').innerHTML=`<pre style="font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--text2)">${r.body}</pre>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+function exportPdf(title){
+  const t=title||'ARND_케어링크_보고서';
+  const warn=PATIENTS.filter(p=>p.status!=='normal').length;
+  const txt=`ARND 케어링크 — ${t}\n생성일: 2025-06-24\n\n[케어 현황 요약]\n전체 어르신: 48명\n케어 완료율: 89.6%\n즉시 확인 필요: ${warn}명\n낙상 사고: 0건\n\n[영역별 성과]\n식습관 관리: 71.4%\n수면 관리: 79.2%\n사회관계: 91.7%\n복약 이행률: 84.3%\n기기 가동률: 93.8%`;
+  setTimeout(()=>{
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=`${t}.txt`; a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥 보고서 다운로드 완료');
+  },1000);
+}
+
+/* ── INIT ─────────────────────────────────────────── */
+function init(){
+  /* 1. 테마 복원 */
+  const theme=localStorage.getItem('theme');
+  if(theme==='dark'){
+    document.body.classList.add('dark-mode');
+    document.getElementById('themeToggle').textContent='☀️ 라이트';
+  }
+
+  /* 2. 우선순위 목록 초기 렌더 (빈 상태) */
+  const pl=document.getElementById('priorityList');
+  if(pl) pl.innerHTML='<div style="color:var(--sub);font-size:13px">로그인 후 표시됩니다</div>';
+
+  /* 3. 어르신 테이블 초기 렌더 — 빈 상태 (로그인 전) */
+  const tb=document.getElementById('tableBody');
+  if(tb) tb.innerHTML='';
+
+  /* 4. 공지 전체 렌더 */
+  renderNoticeList();
+
+  /* 5. 대시보드 공지 배너 갱신 */
+  renderNoticeBanner();
+
+  /* 6. 알림 벨 배지 갱신 */
+  updateBellBadge();
+
+  /* 7. 환경 감지 + resize */
+  function onResize(){
+    const mob=document.getElementById('mobilePatientList');
+    const isMob=window.innerWidth<=768;
+    /* p2 활성 중일 때만 모바일 카드 가시성 조정 */
+    if(mob){
+      const p2active=document.getElementById('p2')&&document.getElementById('p2').classList.contains('active');
+      mob.style.display=(isMob&&p2active)?'block':'none';
+    }
+    /* p2가 활성이고 테이블→카드 전환 */
+    if(document.getElementById('p2')&&document.getElementById('p2').classList.contains('active')){
+      if(isMob) renderMobileCards(PATIENTS);
+    }
+  }
+  window.addEventListener('resize',onResize);
+
+  /* 8. 모든 .page .active 제거 → 로그인 화면만 */
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mobilePatientList').style.display='none';
+  /* loginScreen은 HTML에서 fixed로 표시 중 — 유지 */
+
+  /* 9. ≤768px 모바일 카드 초기 렌더 (로그인 전이므로 비움) */
+  /* 로그인 후 doLogin()에서 renderMobileCards() 호출 */
+
+  /* 10. PIN 오버레이 Escape 리스너 */
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(document.getElementById('pwOverlay').classList.contains('show')) closePIN();
+      if(document.getElementById('modal').classList.contains('show')) closeModal();
+      if(document.getElementById('mealCalModal').classList.contains('show')) closeCal('mealCalModal');
+      if(document.getElementById('sleepCalModal').classList.contains('show')) closeCal('sleepCalModal');
+    }
+  });
+}
+
+
+/* ── Step5 전역 ── */
+const PATIENT_TL_MEMOS={};
+
+function ringBell(){
+  document.querySelectorAll('.gnb-bell').forEach(b=>{
+    b.classList.remove('bell-ring','bell-glow');
+    void b.offsetWidth;
+    b.classList.add('bell-ring','bell-glow');
+    setTimeout(()=>b.classList.remove('bell-ring','bell-glow'),800);
+  });
+}
+
+/* caregiverPhone 주입 */
+PATIENTS.forEach(p=>{if(!p.caregiverPhone) p.caregiverPhone='010-8888-9999';});
+
+/* 앱 시작 */
+init();
+</script>
+</body>
+</html>
