@@ -30,13 +30,13 @@ The hardware, wearable sensing algorithms, team interviews and business strategy
 | Period | Activity | Outcome / scope |
 |---|---|---|
 | 2026, first half | Student startup club ideation and business planning | Proposed public-data-based daily change detection and personalized elder-care coaching |
-| By June 2026 | Soonchunhyang University Startup Club Idea League, START-UP Track 2 | Bronze Award (team) |
+| 2026-05-15 | Soonchunhyang University Startup Club Idea League, START-UP Track 2 | Bronze Award (team) |
 | 2026 | Promising Student Startup Team 300+ business plan | Prepared a business proposal covering user needs, product architecture, MVP, commercialization and validation plans; selection status not claimed |
-| 2026 | Local Startup Item Competition, Soonchunhyang University | Grand Prize (team); wearable/public-data care platform proposal |
-| By November 2026 | AI vibe coding hackathon and dashboard PRD | AI Prompt Award reported in activity history; responsive care dashboard prototyping |
+| 2026-06-17 | Local Startup Item Competition, Soonchunhyang University | Grand Prize (team); wearable/public-data care platform proposal |
+| 2026-06-29 | AI vibe coding hackathon and dashboard PRD | AI Prompt Award (team); responsive care dashboard prototyping |
 | Current repository | HTML prototype iterations | v5 archived; v17 retained as latest available source |
 
-The exact dates of the local competition and hackathon are not established in the available records. See [activity history](docs/activity-history.md) and [product requirements summary](docs/product-requirements.md).
+Award dates are verified from the three supplied certificates. See [activity history](docs/activity-history.md) and [product requirements summary](docs/product-requirements.md).
 
 ## Customer discovery and business planning (team)
 
@@ -57,8 +57,13 @@ The dashboard PRD describes risk summaries, top-priority cases, searchable/filte
 
 - Bronze Award — 2026 Soonchunhyang University Startup Club Idea League, START-UP Track 2.
 - Grand Prize — 2026 Soonchunhyang University Local Startup Item Competition.
-- AI Prompt Award — AI vibe coding hackathon (reported in activity history; award certificate not available in the reviewed materials).
+- AI Prompt Award — AI vibe coding hackathon (2026-06-29; verified certificate).
 
 ## Limitations and privacy
 
 This is a student startup research and UI prototype, not a production medical service. No validated clinical prediction accuracy, live wearable integration, completed field trial, patent grant or revenue is claimed. The v17 demo contact numbers were replaced with placeholders before publication. Raw interview records, internal business documents and private information are not included.
+
+## Further documentation
+- [Verified award dates](docs/awards.md)
+- [Public data and AI design — proposed methodology](docs/public-data-ai-design.md)
+- [v5 vs v17 static source comparison](docs/version-comparison.md)
