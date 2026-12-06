@@ -51,6 +51,10 @@ Download the HTML file and open it in a modern browser. External fonts may requi
 
 The dashboard PRD describes risk summaries, top-priority cases, searchable/filterable monitoring, detailed activity trends, caregiver contact and visit-record workflows, institutional reports and risk-threshold settings. The documented MVP used 14 illustrative older-adult records and heuristic risk scores based on activity decline, unanswered contact, meal confirmation, sleep and outings. The PRD describes a front-end-only MVP; proposed integrations and clinical validation are not completed features.
 
+**Verification (added):** both prototypes were run in headless Chrome — 21 tests pass, 4 documented defects tracked as expected failures. See [browser test report](docs/browser-test-report.md); run `python3 -m unittest tests/e2e_browser.py -v` (needs Playwright + Chrome).
+
+![v17 dashboard](assets/screenshots/arnd_v17_dashboard.png)
+
 **Stack:** HTML, CSS, JavaScript; AI-assisted prototyping (Claude and ChatGPT); public-data and AI analysis planning.
 
 ## Awards
@@ -66,4 +70,5 @@ This is a student startup research and UI prototype, not a production medical se
 ## Further documentation
 - [Verified award dates](docs/awards.md)
 - [Public data and AI design — proposed methodology](docs/public-data-ai-design.md)
-- [v5 vs v17 static source comparison](docs/version-comparison.md)
+- [v5 vs v17 source comparison (static + runtime)](docs/version-comparison.md)
+- [Browser test report and known issues](docs/browser-test-report.md)

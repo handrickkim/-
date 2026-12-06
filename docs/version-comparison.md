@@ -10,4 +10,7 @@ Both versions are standalone HTML prototypes with dashboards, monitoring, patien
 | Team introduction | No corresponding named functions | renderTeamPhotoGrid, saveTeamIntro |
 | Photo management | No corresponding named functions | Group/member upload and deletion handlers |
 
-Both files contain references to localStorage; persistence behavior requires runtime verification. This comparison is based on static JavaScript function inspection, not browser testing. No claims of clinical validity or measured usability improvement are made.
+Both files contain references to localStorage; persistence behavior requires runtime verification. The table is based on static JavaScript function inspection; the function differences were later confirmed at runtime in a browser (see [browser-test-report.md](browser-test-report.md)). No claims of clinical validity or measured usability improvement are made.
+
+## Runtime verification (added)
+Chrome tests confirm the five v17-only functions are absent in v5 and present in v17; both embed 57 patient records, while the UI hard-codes "48" and the PRD describes 14 illustrative records.

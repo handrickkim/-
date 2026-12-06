@@ -23,3 +23,5 @@ Dashboard → priority case → detail and risk explanation → contact or visit
 
 ## Proposed extensions
 Wearable/public-data integration, caregiver application, reliable persistence, access control, privacy safeguards and field validation. These are future product requirements, not verified capabilities.
+
+> Note (added after browser testing): the shipped HTML embeds 57 records and displays a hard-coded total of 48, which differs from the 14 records described above. See [browser-test-report.md](browser-test-report.md).
