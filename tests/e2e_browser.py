@@ -1,4 +1,4 @@
-"""Browser tests for the static AULD prototypes (v5 and v17) using Playwright + Chrome/Chromium.
+"""Browser tests for the static AULD prototypes (v5, v17 and v18) using Playwright + Chrome/Chromium.
 
 Serves the repository over http://127.0.0.1 (random port), logs in with the demo gate whose hint is
 printed on the login screen (read at runtime, not stored here), and checks the main flows.
@@ -84,6 +84,7 @@ class LoginAndPermissions(Base):
     def test_loads_without_script_errors(self):
         self.assertEqual(self.script_errors(), [])
         self.assertTrue(self.page.is_visible("#loginScreen"))
+        self.page.wait_for_timeout(1500)  # let the entrance animation finish
         shot(self.page, f"{self.version}_login")
 
     def test_login_validation_messages(self):
@@ -132,7 +133,7 @@ class V17Flows(Base):
         p.fill("#searchInput", ""); p.evaluate("setPatientFilter('warn')")
         flagged = p.evaluate("PATIENTS.filter(x=>x.status!=='normal').length")
         self.assertEqual(p.locator("#tableBody tr").count(), flagged)
-        shot(p, "arnd_v17_patient_list")
+        shot(p, f"{self.version}_patient_list")
 
     def test_detail_report_notice_and_settings_pages(self):
         self.login("admin"); p = self.page
@@ -140,11 +141,11 @@ class V17Flows(Base):
         p.evaluate(f"onPatientClick({pid})"); p.wait_for_timeout(500)
         self.assertEqual(self.active(), "p3")
         self.assertEqual(p.inner_text("#detailBreadName"), p.evaluate(f"PATIENTS.find(x=>x.id=={pid}).name"))
-        shot(p, "arnd_v17_patient_detail")
+        shot(p, f"{self.version}_patient_detail")
         for pg, name in (("p4", "report"), ("p6", "notices"), ("p5", "settings"), ("p1", "dashboard")):
             p.evaluate(f"navigate('{pg}')"); p.wait_for_timeout(400)
             self.assertEqual(self.active(), pg)
-            shot(p, f"arnd_v17_{name}")
+            shot(p, f"{self.version}_{name}")
         self.assertEqual(self.script_errors(), [])
 
     def test_pin_gate_for_non_admin_roles(self):
@@ -171,8 +172,11 @@ class V17Flows(Base):
         self.page.evaluate(f"onPatientClick({pid})")
         self.assertEqual(PHONE.findall(self.page.inner_text("body")), [])
 
-    @unittest.expectedFailure  # KNOWN ISSUE: list heading and dashboard total are hard-coded to 48
+    @unittest.expectedFailure  # v5/v17 KNOWN ISSUE: list heading and dashboard total are hard-coded to 48
     def test_displayed_totals_match_record_count(self):
+        self.check_displayed_totals()
+
+    def check_displayed_totals(self):
         self.login("admin"); p = self.page
         total = p.evaluate("PATIENTS.length")
         p.evaluate("navigate('p1')")
@@ -188,8 +192,11 @@ class V17Flows(Base):
             shown = int(re.search(r"(\d+)\s*[^\d\n]*" + label, p.inner_text("#p1")).group(1))
             self.assertEqual(shown, p.evaluate(f"PATIENTS.filter(x=>x['{key}']==='주의').length"), key)
 
-    @unittest.expectedFailure  # KNOWN ISSUE: memos/notices are inserted with innerHTML (see docs/browser-test-report.md)
+    @unittest.expectedFailure  # v5/v17 KNOWN ISSUE: memos/notices are inserted with innerHTML (see docs/browser-test-report.md)
     def test_user_text_is_escaped(self):
+        self.check_user_text_is_escaped()
+
+    def check_user_text_is_escaped(self):
         self.login("admin"); p = self.page
         p.evaluate("window.__xss=0"); p.fill("#memoInput", PAYLOAD); p.evaluate("saveDashMemo()"); p.wait_for_timeout(400)
         self.assertEqual(p.evaluate("window.__xss"), 0)
@@ -204,18 +211,20 @@ class V17Mobile(Base):
         for pg in ("p1", "p2", "p4"):
             p.evaluate(f"navigate('{pg}')"); p.wait_for_timeout(400)
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), p.evaluate("window.innerWidth") + 1, pg)
-        shot(p, "arnd_v17_mobile_dashboard") if self.active() == "p1" else None
+        shot(p, f"{self.version}_mobile_dashboard") if self.active() == "p1" else None
 
     def test_mobile_list_shows_cards_for_mid_role(self):
         self.login("mid"); p = self.page
         p.evaluate("navigate('p2')"); p.wait_for_timeout(300)
         self.assertEqual(p.evaluate("document.getElementById('mobilePatientList').children.length"), p.evaluate("PATIENTS.length"))
 
-    @unittest.expectedFailure  # KNOWN ISSUE: admin sees an empty list on narrow screens until a search/filter runs
+    @unittest.expectedFailure  # v5/v17 KNOWN ISSUE: admin sees an empty list on narrow screens until a search/filter runs
     def test_mobile_list_shows_cards_for_admin_role(self):
+        self.check_mobile_admin_list()
+
+    def check_mobile_admin_list(self):
         self.login("admin"); p = self.page
         p.evaluate("navigate('p2')"); p.wait_for_timeout(300)
-        shot(p, f"{self.version}_mobile_admin_list_empty")
         self.assertGreater(p.evaluate("document.getElementById('mobilePatientList').children.length"), 0)
 
 
@@ -238,6 +247,84 @@ class V5Smoke(Base):
         shot(self.page, "arnd_v5_dashboard")
 
 
+class V18Login(LoginAndPermissions):
+    version = "arnd_v18"
+
+
+class V18Flows(V17Flows):
+    """v18 fixes: the three v5/v17 known issues pass as regular tests."""
+    version = "arnd_v18"
+
+    def test_displayed_totals_match_record_count(self):
+        self.check_displayed_totals()
+
+    def test_user_text_is_escaped(self):
+        self.check_user_text_is_escaped()
+
+    def test_xss_payload_in_notice_detail_memo_and_timeline_is_inert(self):
+        self.login("admin"); p = self.page
+        p.evaluate("window.__xss=0")
+        p.evaluate("navigate('p6')"); p.evaluate("showNoticeWrite()")
+        p.fill("#nf-title", PAYLOAD); p.fill("#nf-body", PAYLOAD)
+        p.evaluate("submitNotice()"); p.wait_for_timeout(400)
+        p.evaluate("renderNoticeList()"); p.evaluate("renderNoticeBanner()")
+        p.evaluate("openNoticeDetail(NOTICES[0].id)")
+        pid = p.evaluate("PATIENTS.find(x=>x.meds).id")
+        p.evaluate(f"onPatientClick({pid})"); p.wait_for_timeout(400)
+        p.fill("#detailMemoInput", PAYLOAD); p.evaluate("saveDetailMemo()"); p.wait_for_timeout(400)
+        p.evaluate("renderDetailMemoHistory(CUR_PATIENT)")
+        self.assertEqual(p.evaluate("window.__xss"), 0)
+        self.assertEqual(p.evaluate("document.querySelectorAll('img[src=x]').length"), 0)
+        # the payload is shown as literal text
+        p.evaluate("navigate('p6')"); p.evaluate("renderNoticeList()")
+        self.assertIn("<img", p.inner_text("#noticeListView"))
+        self.assertEqual(self.script_errors(), [])
+
+    def test_esc_helper(self):
+        self.assertEqual(self.page.evaluate("esc('<a href=\"x\">&\\'')"), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;")
+        self.assertEqual(self.page.evaluate("esc(null)"), "")
+
+    def test_counts_are_derived_from_embedded_data(self):
+        self.login("admin"); p = self.page
+        html = (ROOT / "arnd_v18.html").read_text(encoding="utf-8")
+        self.assertNotIn("전체 48명", html); self.assertNotIn(">43명<", html)
+        p.evaluate("PATIENTS.push({id:9999,name:'테스트',gender:'여',age:70,grade:3,room:'999',food:'주의',sleep:'정상',social:'정상',status:'danger',score:90,mealData:[],meds:[],devices:[],memos:[],caregiver:'-',guardian:'-'})")
+        total = p.evaluate("PATIENTS.length")
+        p.evaluate("navigate('p1')")
+        self.assertEqual(p.inner_text("#hv-total"), str(total))
+        self.assertEqual(p.inner_text("#hv-warn"), str(p.evaluate("PATIENTS.filter(x=>x.status!=='normal').length")))
+        p.evaluate("navigate('p4')")
+        normal = p.evaluate("PATIENTS.filter(x=>x.status==='normal').length")
+        self.assertIn(f"{normal}명", p.inner_text("#kpiGrid"))
+        self.assertIn(f"{normal}명", p.inner_text("#p4"))
+        p.evaluate("navigate('p2')")
+        self.assertIn(f"전체 {total}명", p.inner_text("#p2").replace("\n", " "))
+
+    def test_demo_auth_is_labelled_as_not_real_security(self):
+        notice = self.page.inner_text("#demoAuthNotice")
+        self.assertIn("실제 보안 인증이 아니", notice)
+        self.assertTrue(self.page.is_visible("#demoAuthNotice"))
+        self.login("mid"); p = self.page
+        pid = p.evaluate("PATIENTS.find(x=>x.meds).id")
+        p.evaluate(f"onPatientClick({pid})")
+        self.assertIn("실제 보안 기능이 아닙니다", p.inner_text("#pinDemoNotice"))
+
+
+class V18Mobile(V17Mobile):
+    version = "arnd_v18"
+
+    def test_mobile_list_shows_cards_for_admin_role(self):
+        self.check_mobile_admin_list()
+        self.page.evaluate("document.getElementById('mobilePatientList').scrollIntoView()"); self.page.wait_for_timeout(4000)
+        shot(self.page, "arnd_v18_mobile_admin_list")
+
+    def test_mobile_cards_respect_search_after_navigation(self):
+        self.login("admin"); p = self.page
+        p.evaluate("navigate('p2')"); p.evaluate("filterPatients('김')"); p.wait_for_timeout(200)
+        self.assertEqual(p.evaluate("document.getElementById('mobilePatientList').children.length"),
+                         p.evaluate("PATIENTS.filter(x=>x.name.includes('김')).length"))
+
+
 class VersionDifferences(unittest.TestCase):
     """Runtime check of the function-level differences claimed in docs/version-comparison.md."""
 
@@ -251,6 +338,18 @@ class VersionDifferences(unittest.TestCase):
         print("\nfunction presence / record count:", res)
         self.assertTrue(all(res["arnd_v17"][n] for n in names))
         self.assertFalse(any(res["arnd_v5"][n] for n in names))
+
+    def test_v18_adds_esc_and_countstats_and_keeps_v17_functions(self):
+        res = {}
+        for v in ("arnd_v17", "arnd_v18"):
+            ctx = _state["browser"].new_context(); pg = ctx.new_page(); pg.goto(f"{_state['base']}/{v}.html")
+            res[v] = {n: pg.evaluate(f"typeof {n}==='function'") for n in ("esc", "countStats", "openWelcomeModal", "setPatientFilter", "doLogout")}
+            res[v]["PATIENTS"] = pg.evaluate("PATIENTS.length"); ctx.close()
+        print("\nv17 vs v18:", res)
+        self.assertFalse(res["arnd_v17"]["esc"] or res["arnd_v17"]["countStats"])
+        self.assertTrue(res["arnd_v18"]["esc"] and res["arnd_v18"]["countStats"])
+        self.assertTrue(all(res["arnd_v18"][n] for n in ("openWelcomeModal", "setPatientFilter", "doLogout")))
+        self.assertEqual(res["arnd_v17"]["PATIENTS"], res["arnd_v18"]["PATIENTS"])
 
 
 if __name__ == "__main__":

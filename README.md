@@ -46,12 +46,13 @@ Competition materials and the business plan report interviews with 20 older adul
 
 - [v17 — latest available prototype](arnd_v17.html)
 - [v5 — archived prototype](arnd_v5.html)
+- [v18 — post-submission fix of the defects found by browser tests](arnd_v18.html) ([changes](docs/v17-v18-changes.md))
 
 Download the HTML file and open it in a modern browser. External fonts may require internet access.
 
 The dashboard PRD describes risk summaries, top-priority cases, searchable/filterable monitoring, detailed activity trends, caregiver contact and visit-record workflows, institutional reports and risk-threshold settings. The documented MVP used 14 illustrative older-adult records and heuristic risk scores based on activity decline, unanswered contact, meal confirmation, sleep and outings. The PRD describes a front-end-only MVP; proposed integrations and clinical validation are not completed features.
 
-**Verification (added):** both prototypes were run in headless Chrome — 21 tests pass, 4 documented defects tracked as expected failures. See [browser test report](docs/browser-test-report.md); run `python3 -m unittest tests/e2e_browser.py -v` (needs Playwright + Chrome).
+**Verification (added):** the prototypes were run in headless Chrome — 43 tests pass; 4 documented v5/v17 defects are tracked as expected failures and are fixed in v18. See [browser test report](docs/browser-test-report.md); run `python3 -m unittest tests/e2e_browser.py -v` (needs Playwright + Chrome).
 
 ![v17 dashboard](assets/screenshots/arnd_v17_dashboard.png)
 
@@ -72,3 +73,4 @@ This is a student startup research and UI prototype, not a production medical se
 - [Public data and AI design — proposed methodology](docs/public-data-ai-design.md)
 - [v5 vs v17 source comparison (static + runtime)](docs/version-comparison.md)
 - [Browser test report and known issues](docs/browser-test-report.md)
+- [v17 → v18 changes](docs/v17-v18-changes.md)

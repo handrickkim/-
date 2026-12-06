@@ -33,3 +33,6 @@
 
 ## Screenshots
 `assets/screenshots/` — v17: login, dashboard, patient list, patient detail, notices, report; v5: dashboard. Demo names and placeholder phone numbers only.
+
+## Update: v18
+The four findings above were fixed in `arnd_v18.html` (v5/v17 untouched); see [v17-v18-changes.md](v17-v18-changes.md). The suite now has 43 tests (OK, expected failures = 4 — the same defects, still asserted against v5/v17). Finding 4 is addressed by labelling only: the gate remains client-side.

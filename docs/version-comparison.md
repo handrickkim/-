@@ -14,3 +14,6 @@ Both files contain references to localStorage; persistence behavior requires run
 
 ## Runtime verification (added)
 Chrome tests confirm the five v17-only functions are absent in v5 and present in v17; both embed 57 patient records, while the UI hard-codes "48" and the PRD describes 14 illustrative records.
+
+## v18 (added)
+v18 keeps every v17 function and adds `esc()` and `countStats()`; see [v17-v18-changes.md](v17-v18-changes.md).
