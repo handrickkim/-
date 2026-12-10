@@ -4,6 +4,16 @@
 
 AULD is a team initiative to detect changes in older adults' daily living patterns and support personalized care through wearable signals, public environmental data, and an institution-facing dashboard.
 
+## What this repository contains
+
+| Layer | Status |
+|---|---|
+| Wearable sensing, public-data risk model, institution-facing service | Proposed concept only. This repository contains no sensor integration, trained model or backend |
+| Administrator dashboard prototype (`arnd_v5.html`, `arnd_v17.html`, `arnd_v18.html`) | Static single-file HTML/JavaScript prototypes. They make no backend requests (no `fetch` or `XMLHttpRequest` calls) |
+| Data in the prototypes | Fictional demo records, as stated in `tests/e2e_browser.py`; the demo login gate is client-side only |
+| Risk scores | Heuristic scores over illustrative records; not validated predictions |
+| Tests | Browser tests in `tests/e2e_browser.py`, run in CI |
+
 ## Problem and product vision
 
 Care staff and family members may struggle to recognize changes in meals, sleep, activity, medication, and social contact when records are fragmented. The proposed platform connects three groups:
@@ -14,14 +24,14 @@ Care staff and family members may struggle to recognize changes in meals, sleep,
 
 The team's proposed architecture combines watch sensors with weather, fine particulate matter and other public environmental data. Contextual analysis is intended to suggest possible causes of changes and appropriate actions, not establish medical diagnoses.
 
-## My role — Jae Hyun Kim
+## My role — Jaehyun Kim
 
 AI & Big Data undergraduate; software, data analysis and product requirements documentation.
 
 - Participated in public-data-based sleep and living-environment risk analysis and AI system design, including consideration of temperature, air quality and noise.
 - Worked on the software and data-analysis component of the startup proposal, including daily-pattern analysis and the planned risk-classification workflow.
 - Contributed to defining the administrator dashboard's PRD: target users, problem definition, MVP scope, user flows, functional requirements, risk presentation and demonstration scenarios.
-- Participated in AI-assisted web prototyping for care-management workflows. The repository preserves the v5 and v17 HTML prototypes.
+- Participated in AI-assisted web prototyping for care-management workflows. The repository preserves the v5 and v17 HTML prototypes and the v18 post-submission revision.
 
 The hardware, wearable sensing algorithms, team interviews and business strategy are team activities; they are not attributed to me individually.
 
@@ -48,7 +58,7 @@ Competition materials and the business plan report interviews with 20 older adul
 - [v17 — archived prototype](arnd_v17.html)
 - [v5 — archived prototype](arnd_v5.html)
 
-Download the HTML file and open it in a modern browser. External fonts may require internet access.
+Download the HTML file and open it in a modern browser. External fonts may require internet access. The prototypes are static files with fictional demo data.
 
 The dashboard PRD describes risk summaries, top-priority cases, searchable/filterable monitoring, detailed activity trends, caregiver contact and visit-record workflows, institutional reports and risk-threshold settings. The documented MVP used 14 illustrative older-adult records and heuristic risk scores based on activity decline, unanswered contact, meal confirmation, sleep and outings. The PRD describes a front-end-only MVP; proposed integrations and clinical validation are not completed features.
 
@@ -65,6 +75,8 @@ The dashboard PRD describes risk summaries, top-priority cases, searchable/filte
 - Bronze Award — 2026 Soonchunhyang University Startup Club Idea League, START-UP Track 2.
 - Grand Prize — 2026 Soonchunhyang University Local Startup Item Competition.
 - AI Prompt Award — AI vibe coding hackathon (2026-06-29; verified certificate).
+
+The award certificates spell the name "Jae Hyun Kim"; see [verified award dates](docs/awards.md).
 
 ## Limitations and privacy
 
